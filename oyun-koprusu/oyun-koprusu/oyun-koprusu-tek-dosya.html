@@ -1,0 +1,1275 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oyun Köprüsü</title>
+<meta name="claude:search" content="Oyun Köprüsü, dijital oyun türlerini benzer işlevli geleneksel çocuk oyunlarıyla eşleştiren, oyun atlası, yazdırılabilir etkinlik kartları, 8 haftalık etkinlik takibi, ön test ve son test analiz paneli ile bölgesel oyun haritası sunan Türkçe bir web uygulamasıdır. Mavi ve sarı renklerde, tebeşirle çizilmiş seksek görseliyle açılan, mobil uyumlu bir oyun rehberi ve takip aracıdır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Oyun Köprüsü - stil dosyası */
+:root{
+  color-scheme:light dark;
+  --blue:#2346a8; --blue-d:#172f78; --sun:#ffc93c; --red:#ff6b57; --teal:#2a9d8f;
+  --bg:light-dark(#ffffff,#0f1630);
+  --soft:light-dark(#f1f4fc,#18214a);
+  --ink:light-dark(#141a33,#eef1fb);
+  --muted:light-dark(#566086,#a9b3d6);
+  --line:light-dark(#dbe1f2,#2b3767);
+  --card:light-dark(#ffffff,#141d40);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.1;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:28px;margin-top:1.4em}
+h3{font-size:20px;margin-top:1.1em}
+p{margin:0 0 1em}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.scroll{overflow-x:auto}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row.between{justify-content:space-between}
+.row.end{align-self:end}
+[hidden]{display:none!important}
+
+/* üst çubuk */
+.bar{position:sticky;top:0;z-index:20;background:var(--blue-d);color:#fff}
+.bar-in{display:flex;align-items:center;gap:20px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:22px;flex:none}
+.nav{display:flex;gap:4px;white-space:nowrap}
+.nav a{flex:none;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:700;font-size:15px;color:#d9e1ff}
+.nav a:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav a.on{background:var(--sun);color:#1a1a1a}
+@media(max-width:760px){.bar-in{flex-direction:column;align-items:stretch;gap:0;padding-top:8px}.nav{padding-bottom:8px}}
+
+/* kahraman alan */
+.hero{background:var(--blue);color:#fff}
+.hero-in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:30px;align-items:center;padding-top:44px;padding-bottom:44px;min-height:440px}
+.hero p{font-size:18px;max-width:34em;color:#e4e9ff}
+.hero-art{display:flex;justify-content:center}
+.seksek{width:100%;max-width:360px;height:auto}
+@media(max-width:760px){.hero-in{grid-template-columns:1fr;min-height:0}.seksek{max-width:240px}}
+
+.band{padding:38px 0 26px;margin-bottom:10px}
+.band p{font-size:17px;max-width:40em;margin:0}
+.band.blue{background:var(--blue);color:#fff}
+.band.blue p{color:#e4e9ff}
+.band.yellow{background:var(--sun);color:#1b1b1b}
+.band.red{background:var(--red);color:#1b1b1b}
+.band.ink{background:var(--blue-d);color:#fff}
+.band.ink p{color:#d9e1ff}
+
+/* düğmeler */
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:12px;border:0;background:var(--blue);color:#fff;font-weight:800;cursor:pointer;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.sun{background:var(--sun);color:#1a1a1a}
+.btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.btn.line.warn{color:#d23a2a}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.link{background:none;border:0;color:var(--blue);font-weight:800;cursor:pointer;padding:6px;min-height:36px;text-decoration:underline}
+:root[data-theme=dark] .link{color:var(--sun)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .link{color:var(--sun)}}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* form */
+label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+label.check{flex-direction:row;align-items:center;gap:10px;margin:10px 0}
+label.check input{width:22px;height:22px}
+input,select,textarea{font-size:16px;padding:10px 12px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:600}
+textarea{resize:vertical}
+.filters{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0}
+.filters label{flex:1 1 160px}
+.filters label.grow{flex:3 1 260px}
+.form>label{margin:10px 0}
+.lbl{font-weight:700;font-size:14px;margin-top:8px}
+.panel{background:var(--soft);border-radius:18px;padding:18px 20px;margin:14px 0}
+.panel h3{margin-top:0}
+.note{background:var(--sun);color:#1b1b1b;padding:8px 14px;border-radius:10px;font-weight:700;display:inline-block}
+
+/* çipler */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;cursor:pointer}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chips.big .chip{border-radius:16px;text-align:left;padding:12px 16px;display:flex;flex-direction:column;align-items:flex-start;flex:1 1 220px}
+.chips.big .chip small{font-weight:600;opacity:.8}
+
+/* sayılar */
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;margin:24px 0;border-top:3px solid var(--ink)}
+.fig{padding:14px 16px 10px 0}
+.fig b{display:block;font-family:"Baloo 2",sans-serif;font-size:40px;line-height:1;color:var(--blue)}
+:root[data-theme=dark] .fig b{color:var(--sun)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fig b{color:var(--sun)}}
+.fig span{font-weight:700;color:var(--muted);font-size:14px}
+
+/* modüller */
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:40px}
+.mod{display:flex;gap:14px;text-decoration:none;padding:18px;border-radius:18px;background:var(--soft)}
+.mod:hover{outline:2px solid var(--blue)}
+.mod .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center}
+.mod h3{margin:0 0 4px;font-size:20px}
+.mod p{margin:0;color:var(--muted);font-size:15px}
+
+/* sonuçlar */
+.sonuc{margin:24px 0 40px}
+.res{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px;border-radius:18px;background:var(--soft);margin-bottom:12px}
+.res .rank{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:"Baloo 2";font-weight:800;font-size:22px;color:#fff}
+.res h3{margin:0}
+.meter{height:10px;background:var(--line);border-radius:10px;overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;background:var(--teal);border-radius:10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line)}
+.tag.hit{background:var(--sun);color:#1a1a1a;border-color:var(--sun)}
+.pct{font-family:"Baloo 2";font-size:30px;font-weight:800;text-align:right}
+@media(max-width:600px){.res{grid-template-columns:auto minmax(0,1fr)}.res .pct,.res .act{grid-column:2}.pct{text-align:left}}
+
+/* atlas */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:16px 0}
+.game{border-radius:18px;overflow:hidden;background:var(--soft);cursor:pointer;display:flex;flex-direction:column;text-align:left;border:0;padding:0}
+.game .top{height:84px;position:relative;display:flex;align-items:flex-end;padding:10px 14px;color:#fff}
+.game .top b{font-family:"Baloo 2";font-size:24px;line-height:1.05;text-shadow:0 1px 2px rgba(0,0,0,.25)}
+.game .top em{position:absolute;right:12px;top:10px;font-style:normal;font-size:12px;font-weight:800;background:rgba(0,0,0,.25);padding:2px 10px;border-radius:999px}
+.game .body{padding:12px 14px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.game .body p{margin:0;font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;font-weight:800;color:var(--muted)}
+
+/* kayıt listesi */
+.rec{padding:14px 0;border-bottom:1px solid var(--line)}
+.rec b{font-size:17px}
+.rec .meta{margin:4px 0}
+.rec p{margin:4px 0 0}
+
+/* kartlar */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;margin:16px 0 40px}
+.kart{border-radius:18px;border:3px solid var(--k);background:var(--card);overflow:hidden;break-inside:avoid}
+.kart header{background:var(--k);color:#fff;padding:12px 16px}
+.kart header h3{margin:0;font-size:24px}
+.kart header span{font-size:13px;font-weight:800;opacity:.9}
+.kart .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:2px solid var(--line)}
+.kart .kv div{padding:10px 12px;border-right:2px solid var(--line)}
+.kart .kv div:last-child{border-right:0}
+.kart .kv small{display:block;font-size:12px;color:var(--muted);font-weight:800}
+.kart .kv b{font-family:"Baloo 2";font-size:20px}
+.kart section{padding:10px 16px}
+.kart h4{margin:4px 0;font-size:14px}
+.kart ul{margin:0;padding-left:18px;font-size:14px}
+
+/* takip */
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.week{border-radius:18px;background:var(--soft);padding:14px 16px}
+.week.done{box-shadow:inset 0 0 0 3px var(--teal)}
+.week header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.week header b{font-family:"Baloo 2";font-size:22px}
+.week .t{font-weight:800;color:var(--muted);font-size:14px}
+.week ul{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.week li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px dashed var(--line)}
+.week li button{background:none;border:0;color:#d23a2a;cursor:pointer;font-weight:800;min-width:32px;min-height:32px}
+.prog{height:12px;border-radius:10px;background:var(--line);overflow:hidden;margin:4px 0 2px}
+.prog i{display:block;height:100%;background:var(--sun)}
+.att{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:8px 0}
+.att label{flex-direction:row;align-items:center;gap:6px;padding:6px 8px;border-radius:10px;background:var(--card);border:2px solid var(--line);min-height:40px;font-size:14px}
+.att input{width:18px;height:18px;min-height:0}
+.heat{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;margin:10px 0 40px}
+.heat div{border-radius:10px;padding:8px 4px;text-align:center;font-size:13px;font-weight:800}
+
+/* analiz */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.tabs button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--blue-d);border-color:var(--blue-d);color:#fff}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.charts.wide{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media(max-width:860px){.charts,.charts.wide{grid-template-columns:1fr}}
+.chart{width:100%;height:290px;display:block}
+.chart text{fill:var(--ink);font-family:Nunito,sans-serif;font-size:12px;font-weight:700}
+.chart .ax{stroke:var(--line)}
+table{border-collapse:collapse;width:100%}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--muted)}
+.data input,.data select{min-height:36px;padding:4px 8px;font-size:15px;width:90px}
+.data td{padding:4px}
+.data .del{background:none;border:0;color:#d23a2a;font-weight:800;cursor:pointer;min-height:36px;min-width:36px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;font-weight:800}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+
+/* harita */
+.map{width:100%;height:auto}
+.map g{cursor:pointer}
+.map text{font-family:"Baloo 2",sans-serif;font-weight:700;pointer-events:none}
+.map rect{stroke:var(--bg);stroke-width:4}
+.map g.sel rect{stroke:var(--ink)}
+.bars .r{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:8px 0;font-weight:700;font-size:14px}
+.bars .r div{height:18px;border-radius:6px;background:var(--line);overflow:hidden}
+.bars .r div i{display:block;height:100%;background:var(--blue)}
+.bars .r span:last-child{text-align:right}
+
+/* modal ve bildirim */
+.modal{position:fixed;inset:0;background:rgba(10,15,40,.6);z-index:50;display:grid;place-items:center;padding:16px}
+.modal-box{background:var(--bg);border-radius:20px;max-width:720px;width:100%;max-height:90vh;overflow:auto;padding:24px;position:relative}
+.x{position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:26px;cursor:pointer}
+.modal-box ol,.modal-box ul{padding-left:20px}
+.modal-box textarea{width:100%;font-family:monospace;font-size:13px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:800;z-index:60;transition:transform .25s}
+.toast.show{transform:translateX(-50%) translateY(0)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+
+.foot{border-top:1px solid var(--line);padding:16px 0;font-size:14px;color:var(--muted);margin-top:30px}
+
+@media(max-width:600px){table{font-size:13px}}
+
+@media print{
+  .bar,.noprint,.foot{display:none!important}
+  body{background:#fff;color:#000}
+  .cards{grid-template-columns:repeat(2,1fr);gap:10px}
+  .kart{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="#ana" aria-label="Oyun Köprüsü ana sayfa">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="3" y="20" width="9" height="16" rx="2" fill="#ffc93c"/><rect x="28" y="20" width="9" height="16" rx="2" fill="#ff6b57"/><path d="M5 21 Q20 2 35 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="11" r="3.5" fill="#fff"/></svg>
+      <span>Oyun Köprüsü</span>
+    </a>
+    <nav class="nav scroll" id="nav">
+      <a href="#ana">Ana sayfa</a>
+      <a href="#eslestir">Eşleştir</a>
+      <a href="#atlas">Oyun atlası</a>
+      <a href="#kartlar">Etkinlik kartları</a>
+      <a href="#takip">8 hafta takip</a>
+      <a href="#analiz">Analiz</a>
+      <a href="#harita">Kültür haritası</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ANA SAYFA -->
+<section class="view" id="v-ana">
+  <div class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <h1>Ekrandaki oyunun bahçedeki karşılığını bul</h1>
+        <p>Sevdiğin dijital oyunun sana ne hissettirdiğini seç. Oyun Köprüsü aynı heyecanı, stratejiyi ve takım ruhunu yaşatan geleneksel oyunları önersin; kurallarını öğren, arkadaşlarınla oyna, ilerlemeni kaydet.</p>
+        <div class="row">
+          <a class="btn sun" href="#eslestir">Eşleştirmeye başla</a>
+          <a class="btn ghost" href="#atlas">Oyunları keşfet</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 360 380" class="seksek">
+          <g fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".95">
+            <rect x="140" y="300" width="80" height="70"/>
+            <rect x="140" y="230" width="80" height="70"/>
+            <rect x="100" y="160" width="80" height="70"/><rect x="180" y="160" width="80" height="70"/>
+            <rect x="140" y="90" width="80" height="70"/>
+            <rect x="100" y="20" width="80" height="70"/><rect x="180" y="20" width="80" height="70"/>
+          </g>
+          <g fill="#fff" font-family="Baloo 2, sans-serif" font-weight="800" font-size="34" text-anchor="middle" opacity=".9">
+            <text x="180" y="348">1</text><text x="180" y="278">2</text><text x="140" y="208">3</text><text x="220" y="208">4</text><text x="180" y="138">5</text><text x="140" y="68">6</text><text x="220" y="68">7</text>
+          </g>
+          <ellipse cx="222" cy="128" rx="14" ry="9" fill="#ffc93c"/>
+          <circle cx="62" cy="300" r="34" fill="#ff6b57"/><path d="M30 292 Q62 312 94 292" stroke="#fff" stroke-width="4" fill="none"/><path d="M62 266 Q48 300 62 334" stroke="#fff" stroke-width="4" fill="none"/>
+          <circle cx="300" cy="300" r="11" fill="#7fd3c9"/><circle cx="322" cy="322" r="11" fill="#ffc93c"/><circle cx="296" cy="334" r="11" fill="#fff"/>
+          <path d="M36 70 q10 -30 30 0 t30 0" stroke="#ffc93c" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="figs" id="anaFigs"></div>
+    <h2>Neler yapabilirsin?</h2>
+    <div class="mods" id="anaMods"></div>
+  </div>
+</section>
+
+<!-- EŞLEŞTİR -->
+<section class="view" id="v-eslestir" hidden>
+  <div class="band blue"><div class="wrap">
+    <h1>Dijital oyunundan geleneksel oyuna</h1>
+    <p>En sevdiğin dijital oyun türünü seç, ardından o oyunda en çok neyi sevdiğini işaretle.</p>
+  </div></div>
+  <div class="wrap">
+    <h3>1. Hangi tür dijital oyunları seviyorsun?</h3>
+    <div class="chips big" id="turSec"></div>
+    <h3>2. Oyunda en çok neyi seviyorsun?</h3>
+    <div class="chips" id="ozSec"></div>
+    <h3>3. Oyun koşulları</h3>
+    <div class="filters">
+      <label>Kaç kişisiniz?<input type="number" id="fKisi" min="1" max="40" value="6"></label>
+      <label>Mekân<select id="fMekan"><option value="">Fark etmez</option><option value="ic">Kapalı alan / masa</option><option value="dis">Açık alan</option></select></label>
+      <label>En fazla süre (dk)<input type="number" id="fSure" min="5" max="60" value="30"></label>
+    </div>
+    <div class="row"><button class="btn" id="eslesBtn">Eşleştir</button><button class="btn line" id="eslesSifir">Seçimleri temizle</button></div>
+    <div id="sonuc" class="sonuc" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ATLAS -->
+<section class="view" id="v-atlas" hidden>
+  <div class="band yellow"><div class="wrap">
+    <h1>Kuşaklararası oyun atlası</h1>
+    <p>Büyüklerimizin çocukluğunda oynadığı oyunların kuralları, oynanışı ve hikâyeleri.</p>
+  </div></div>
+  <div class="wrap">
+    <div class="filters">
+      <label class="grow">Oyun ara<input type="search" id="aAra" placeholder="Örneğin mangala, ip, takım"></label>
+      <label>Kategori<select id="aKat"></select></label>
+    </div>
+    <div class="grid" id="atlasGrid"></div>
+
+    <h2 id="sozlu">Sözlü tarih kayıtları</h2>
+    <p class="muted">Büyüklerle yapılan görüşmelerde anlatılan oyunları buraya kaydedin. Kişisel bilgi yerine kod kullanın (K01, K02...).</p>
+    <form class="panel form" id="kayitForm">
+      <div class="filters">
+        <label>Görüşülen kişi kodu<input id="kKod" required placeholder="K01"></label>
+        <label>Doğum yılı (yaklaşık)<input type="number" id="kYil" min="1920" max="2015" placeholder="1965"></label>
+        <label>Çocukluğun geçtiği il<input id="kIl" placeholder="Eskişehir"></label>
+        <label>Bölge<select id="kBolge"></select></label>
+      </div>
+      <div class="filters">
+        <label>Oyun<select id="kOyun"></select></label>
+        <label class="grow">Yerel adı veya yeni oyunun adı<input id="kYerel" placeholder="Örneğin: Dokuz kiremit"></label>
+      </div>
+      <label>Anlatılan kurallar ve anı<textarea id="kNot" rows="3" placeholder="Nasıl oynadıklarını, kimlerle oynadıklarını ve hatırladıkları tekerlemeleri yazın."></textarea></label>
+      <label class="check"><input type="checkbox" id="kIzin"> Görüşülen kişinin kaydı kullanmak için izni alındı</label>
+      <div class="row"><button class="btn" type="submit">Kaydı ekle</button><button class="btn line" type="button" id="kOrnek">Örnek kayıtları yükle</button></div>
+    </form>
+    <div id="kayitList"></div>
+  </div>
+</section>
+
+<!-- KARTLAR -->
+<section class="view" id="v-kartlar" hidden>
+  <div class="band red noprint"><div class="wrap">
+    <h1>Oyun etkinlik kartları</h1>
+    <p>Süre, katılımcı sayısı, malzeme, güvenlik ve kazanımlar tek kartta. Seçip yazdırabilirsin.</p>
+  </div></div>
+  <div class="wrap">
+    <div class="filters noprint">
+      <label>Kategori<select id="kartKat"></select></label>
+      <div class="row end"><button class="btn" id="yazdir">Kartları yazdır</button></div>
+    </div>
+    <div class="cards" id="kartGrid"></div>
+  </div>
+</section>
+
+<!-- TAKİP -->
+<section class="view" id="v-takip" hidden>
+  <div class="band blue"><div class="wrap">
+    <h1>8 haftalık uygulama takibi</h1>
+    <p>Her hafta yapılan oyun etkinliklerini, süresini ve katılımı kaydet.</p>
+  </div></div>
+  <div class="wrap">
+    <div class="panel">
+      <div class="filters">
+        <label>Grup öğrenci sayısı<input type="number" id="tSayi" min="1" max="60" value="30"></label>
+        <label>Kod ön eki<input id="tOnek" value="D" maxlength="3"></label>
+        <label>Başlangıç tarihi<input type="date" id="tBas"></label>
+        <div class="row end"><button class="btn line" id="tKaydet">Grubu kaydet</button></div>
+      </div>
+    </div>
+    <div class="figs" id="takipFigs"></div>
+    <h2>Haftalar</h2>
+    <div class="weeks" id="weeks"></div>
+
+    <h2 id="oturumBaslik">Oturum ekle</h2>
+    <form class="panel form" id="oturumForm">
+      <div class="filters">
+        <label>Hafta<select id="oHafta"></select></label>
+        <label>Tarih<input type="date" id="oTarih"></label>
+        <label>Oyun<select id="oOyun"></select></label>
+        <label>Süre (dk)<input type="number" id="oSure" min="5" max="180" value="45"></label>
+      </div>
+      <div class="lbl">Katılan öğrenciler <button type="button" class="link" id="oHepsi">Hepsini seç</button> <button type="button" class="link" id="oHicbiri">Temizle</button></div>
+      <div class="att" id="oKatilim"></div>
+      <label>Not<input id="oNot" placeholder="Hava, alan, öğrencilerin tepkileri..."></label>
+      <div class="row"><button class="btn" type="submit">Oturumu kaydet</button><button class="btn line" type="button" id="tOrnek">Örnek oturumları yükle</button></div>
+    </form>
+    <h2>Öğrenci katılım haritası</h2>
+    <p class="muted">Her kare bir öğrencidir; renk koyulaştıkça katılım oranı artar.</p>
+    <div class="heat" id="heat"></div>
+  </div>
+</section>
+
+<!-- ANALİZ -->
+<section class="view" id="v-analiz" hidden>
+  <div class="band ink"><div class="wrap">
+    <h1>Ön test ve son test analiz paneli</h1>
+    <p>Deney ve kontrol gruplarının ölçümlerini anonim kodlarla gir, değişimi grafiklerle karşılaştır.</p>
+  </div></div>
+  <div class="wrap">
+    <div class="tabs" id="mTabs" role="tablist"></div>
+    <p class="note" id="ornekNot" hidden>Örnek veri gösteriliyor. Gerçek ölçümlerinizi girdiğinizde grafikler kendiliğinden güncellenir.</p>
+    <div class="figs" id="anFigs"></div>
+    <div class="charts">
+      <div class="panel"><h3>Grup ortalamaları</h3><svg class="chart" id="chBar"></svg></div>
+      <div class="panel"><h3>Öğrenci bazında değişim</h3><svg class="chart" id="chDot"></svg></div>
+    </div>
+    <div class="panel"><h3>İstatistik özeti</h3><div class="scroll" id="anTablo"></div></div>
+
+    <h2>Veri girişi</h2>
+    <div class="row">
+      <button class="btn line" id="satirEkle">Satır ekle</button>
+      <button class="btn line" id="csvAc">CSV yapıştır</button>
+      <button class="btn line" id="csvVer">CSV dışa aktar</button>
+      <button class="btn line" id="anOrnek">Örnek veri yükle</button>
+      <button class="btn line warn" id="anTemizle">Tüm ölçümleri sil</button>
+    </div>
+    <div class="scroll"><table class="data" id="veriTablo"></table></div>
+  </div>
+</section>
+
+<!-- HARİTA -->
+<section class="view" id="v-harita" hidden>
+  <div class="band yellow"><div class="wrap">
+    <h1>Kültürel miras haritası</h1>
+    <p>Sözlü tarih kayıtlarına göre oyunların bölgelere ve kuşaklara dağılımı.</p>
+  </div></div>
+  <div class="wrap">
+    <div class="charts wide">
+      <div class="panel"><h3>Bölgelere göre kayıtlar</h3><svg viewBox="0 0 700 330" class="map" id="map" role="img" aria-label="Bölgelere göre kayıt sayısı haritası"></svg><p class="muted small">Şematik bölge haritası. Bir bölgeye dokunarak kayıtları gör.</p></div>
+      <div class="panel"><h3 id="bolgeBaslik">Bölge seçin</h3><div id="bolgeList" class="muted">Haritada bir bölgeye dokunun.</div></div>
+    </div>
+    <div class="charts">
+      <div class="panel"><h3>Kuşaklara göre anlatılan oyunlar</h3><div id="kusak" class="bars"></div></div>
+      <div class="panel"><h3>En çok anlatılan oyunlar</h3><div id="enCok" class="bars"></div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot noprint">
+  <div class="wrap row between">
+    <span>Oyun Köprüsü · Veriler yalnızca bu cihazda saklanır.</span>
+    <span class="row"><button class="link" id="yedekVer">Yedeği al</button><button class="link" id="yedekAl">Yedeği yükle</button></span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mBaslik">
+    <button class="x" id="mKapat" aria-label="Kapat">×</button>
+    <div id="mIcerik"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* Oyun Köprüsü - sabit veri: özellikler, dijital oyun türleri ve geleneksel oyunlar */
+window.OK_DATA = (function () {
+  const ozellikler = {
+    strateji: "Strateji",
+    rekabet: "Rekabet",
+    hiz: "Hız",
+    takim: "Takım çalışması",
+    basari: "Başarı duygusu",
+    refleks: "Refleks",
+    ritim: "Ritim",
+    odak: "Dikkat ve odak",
+    kesif: "Keşif ve sürpriz",
+    nisan: "Nişan ve isabet",
+    sosyal: "Sosyal etkileşim",
+    hareket: "Yoğun hareket"
+  };
+
+  const turler = [
+    { id: "aksiyon", ad: "Aksiyon ve refleks", aciklama: "Hızlı karar, kaçış ve anlık tepki isteyen oyunlar", oz: ["hiz", "refleks", "rekabet", "hareket"] },
+    { id: "strateji", ad: "Strateji ve akıl", aciklama: "Hamle planlama, rakibi okuma ve sıra tabanlı oyunlar", oz: ["strateji", "odak", "rekabet"] },
+    { id: "takim", ad: "Takım tabanlı çevrim içi", aciklama: "Ekip olarak hedefe ulaşılan çok oyunculu oyunlar", oz: ["takim", "rekabet", "sosyal", "strateji"] },
+    { id: "ritim", ad: "Ritim ve sonsuz koşu", aciklama: "Zamanlama, tempo ve engel geçme oyunları", oz: ["ritim", "hiz", "basari", "hareket"] },
+    { id: "nisan", ad: "Nişancılık ve beceri", aciklama: "İsabet, el-göz koordinasyonu ve puan toplama", oz: ["nisan", "odak", "basari"] },
+    { id: "kesif", ad: "Macera ve keşif", aciklama: "Saklanma, arama ve sürprizlerle dolu dünyalar", oz: ["kesif", "strateji", "sosyal"] },
+    { id: "bulmaca", ad: "Bulmaca ve zekâ", aciklama: "Örüntü bulma ve sabır gerektiren oyunlar", oz: ["odak", "strateji", "basari"] },
+    { id: "spor", ad: "Spor oyunları", aciklama: "Takım sporu ve skor odaklı maçlar", oz: ["takim", "hiz", "rekabet", "hareket"] }
+  ];
+
+  const kategoriler = {
+    aksiyon: "Aksiyon ve refleks",
+    strateji: "Strateji",
+    ritim: "Ritim ve parkur",
+    takim: "Takım ve rekabet",
+    beceri: "Bireysel beceri"
+  };
+
+  const oyunlar = [
+    {
+      id: "yakan-top", ad: "Yakan Top", kat: "aksiyon", renk: "#e8483b",
+      oyuncu: [8, 20], sure: 25, mekan: "Açık alan veya spor salonu", malzeme: ["Yumuşak top", "Saha çizgileri için tebeşir veya huni"], yas: "8+",
+      oz: { hiz: 3, refleks: 3, takim: 2, rekabet: 3, hareket: 3, sosyal: 2 },
+      ozet: "İki takımın topla birbirini 'yakmaya' çalıştığı, kaçış ve yakalama oyunu.",
+      kurallar: [
+        "Oyuncular iki takıma ayrılır; saha ortadan ikiye bölünür.",
+        "Top atan takım, karşı sahadaki oyuncuları belden aşağı hedefleyerek vurmaya çalışır.",
+        "Vurulan oyuncu yanar ve rakip sahanın arkasındaki 'esir' bölgesine geçer.",
+        "Top havada tutulursa atan oyuncu yanar ya da tutan takım bir esirini kurtarır.",
+        "Sahada oyuncusu kalmayan takım turu kaybeder."
+      ],
+      oyku: "Okul bahçelerinde ve mahalle aralarında kuşaktan kuşağa en çok oynanan top oyunlarından biridir; takım kurma ve sıra bekleme alışkanlığı kazandırır.",
+      guvenlik: ["Yalnızca yumuşak top kullanılır.", "Baş ve yüz hedeflenmez.", "Sahada kaygan zemin ve sert köşe bulunmamalıdır."],
+      kazanim: ["Çeviklik ve hızlı karar verme", "Takım içi iş birliği", "Kurala uyma ve adil oyun"]
+    },
+    {
+      id: "saklambac", ad: "Saklambaç", kat: "aksiyon", renk: "#f08a24",
+      oyuncu: [4, 15], sure: 20, mekan: "Güvenli, sınırları belli bahçe", malzeme: ["Malzeme gerekmez"], yas: "6+",
+      oz: { kesif: 3, hiz: 2, refleks: 2, strateji: 2, sosyal: 2, hareket: 2 },
+      ozet: "Ebenin saydığı sürede saklanan oyuncuların, ebeye yakalanmadan 'sobe' noktasına ulaşmaya çalıştığı oyun.",
+      kurallar: [
+        "Ebe seçilir; ebe gözlerini kapatıp 'sobe' noktasında belirlenen sayıya kadar sayar.",
+        "Diğer oyuncular oyun alanının sınırları içinde saklanır.",
+        "Ebe birini görünce adını söyleyip sobe noktasına koşar ve 'sobe' der.",
+        "Saklanan oyuncu ebeden önce sobe noktasına ulaşırsa kendini kurtarır.",
+        "İlk yakalanan oyuncu bir sonraki turun ebesi olur."
+      ],
+      oyku: "Neredeyse her bölgede farklı tekerlemelerle oynanır; sayma tekerlemeleri sözlü kültürün önemli taşıyıcılarındandır.",
+      guvenlik: ["Oyun alanı sınırları önceden gösterilir.", "Kilitli, yüksek veya tehlikeli yerlere saklanılmaz.", "Bir yetişkin alanı gözetir."],
+      kazanim: ["Mekânsal düşünme", "Sabır ve dikkat", "Sosyal uyum"]
+    },
+    {
+      id: "mangala", ad: "Mangala", kat: "strateji", renk: "#2346a8",
+      oyuncu: [2, 2], sure: 20, mekan: "Sınıf, masa", malzeme: ["Mangala tahtası (12 kuyu ve 2 hazine)", "48 taş"], yas: "7+",
+      oz: { strateji: 3, odak: 3, rekabet: 2, basari: 2 },
+      ozet: "Taşları kuyulara dağıtarak en çok taşı hazineye toplamayı amaçlayan iki kişilik akıl ve strateji oyunu.",
+      kurallar: [
+        "Her oyuncunun önünde 6 kuyu bulunur ve her kuyuya 4 taş konur.",
+        "Oyuncu kendi kuyularından birindeki taşları alır, bir taşı aldığı kuyuya bırakıp kalanları saatin tersi yönünde birer birer dağıtır.",
+        "Son taş oyuncunun kendi hazinesine gelirse oyuncu bir kez daha oynar.",
+        "Son taş rakibin bir kuyusundaki taş sayısını çift yaparsa o kuyudaki taşlar alınır.",
+        "Son taş oyuncunun boş kuyusuna gelir ve karşıdaki kuyuda taş varsa, ikisi birlikte hazineye alınır.",
+        "Bir oyuncunun kuyuları boşalınca oyun biter; en çok taşı olan kazanır."
+      ],
+      oyku: "Kökleri çok eskiye uzanan bir 'kuyu ve taş' oyunudur; okullarda akıl ve zekâ oyunları arasında yeniden yaygınlaşmıştır.",
+      guvenlik: ["Küçük taşlar okul öncesi çocukların ağzına alınmamalıdır."],
+      kazanim: ["Planlama ve öngörü", "Sayma ve işlem becerisi", "Sabır"]
+    },
+    {
+      id: "uc-tas", ad: "Üç Taş", kat: "strateji", renk: "#3d6fd8",
+      oyuncu: [2, 2], sure: 10, mekan: "Sınıf, masa, zemin", malzeme: ["Kâğıda veya yere çizilmiş 3x3 tahta", "Her oyuncuya 3 taş"], yas: "6+",
+      oz: { strateji: 3, odak: 2, rekabet: 2, hiz: 1 },
+      ozet: "Üç taşını düz bir çizgi üzerinde yan yana getirmeye çalışan iki oyuncunun hızlı strateji oyunu.",
+      kurallar: [
+        "Oyuncular sırayla birer taşını tahtadaki boş noktalara yerleştirir.",
+        "Tüm taşlar yerleştirildikten sonra taşlar çizgi boyunca komşu boş noktaya kaydırılır.",
+        "Üç taşını yatay, dikey ya da çapraz bir çizgide ilk dizen oyuncu kazanır."
+      ],
+      oyku: "Tahtası taş, tebeşir ya da bir dal parçasıyla her yere çizilebildiği için köy meydanlarından okul koridorlarına kadar her yerde oynanmıştır.",
+      guvenlik: ["Özel bir risk yoktur."],
+      kazanim: ["Örüntü fark etme", "Hamle önceden düşünme"]
+    },
+    {
+      id: "dokuz-tas", ad: "Dokuz Taş", kat: "strateji", renk: "#1d3a8a",
+      oyuncu: [2, 2], sure: 25, mekan: "Sınıf, masa", malzeme: ["İç içe üç kareden oluşan tahta", "Her oyuncuya 9 taş"], yas: "8+",
+      oz: { strateji: 3, odak: 3, rekabet: 3, basari: 2 },
+      ozet: "Taşlarını üçlü diziler hâlinde dizerek rakibin taşlarını alan, derin stratejili iki kişilik oyun.",
+      kurallar: [
+        "Oyuncular sırayla dokuzar taşını tahtadaki noktalara yerleştirir.",
+        "Aynı çizgi üzerinde üç taş dizen oyuncu (değirmen) rakibin bir taşını tahtadan alır.",
+        "Taşlar bittiğinde komşu boş noktalara kaydırılarak oyuna devam edilir.",
+        "Üç taşı kalan oyuncu taşlarını istediği boş noktaya 'uçurabilir'.",
+        "Taşı ikiye düşen ya da hamle yapamayan oyuncu kaybeder."
+      ],
+      oyku: "Taş zeminlere oyulmuş tahtalarına eski yapılarda bile rastlanan, yüzyıllardır oynanan bir zekâ oyunudur.",
+      guvenlik: ["Özel bir risk yoktur."],
+      kazanim: ["Stratejik planlama", "Rakibin hamlesini okuma", "Kazanma ve kaybetmeyi yönetme"]
+    },
+    {
+      id: "seksek", ad: "Seksek", kat: "ritim", renk: "#f2b705",
+      oyuncu: [1, 6], sure: 15, mekan: "Düz beton veya asfalt zemin", malzeme: ["Tebeşir", "Yassı bir taş"], yas: "6+",
+      oz: { ritim: 3, basari: 3, odak: 2, hareket: 2, nisan: 1 },
+      ozet: "Yere çizilen numaralı karelere taş atıp tek ve çift ayakla sekerek ilerlenen denge ve ritim oyunu.",
+      kurallar: [
+        "Yere 1'den 8'e kadar numaralı kareler çizilir.",
+        "Oyuncu taşını sıradaki kareye atar; taş çizgiye ya da yanlış kareye düşerse sıra geçer.",
+        "Taşın bulunduğu kareye basmadan, tek kareye tek ayak, yan yana karelere çift ayakla sekerek sona kadar gidilir.",
+        "Dönüşte eğilip taş alınır ve başlangıca sekerek dönülür.",
+        "Tüm kareleri ilk tamamlayan oyuncu kazanır."
+      ],
+      oyku: "Kaldırımlara tebeşirle çizilen kareleri ile mahalle kültürünün simgelerinden biridir; her bölgede kare düzeni biraz farklıdır.",
+      guvenlik: ["Trafikten uzak, düz ve kaymayan bir zemin seçilir.", "Uygun ayakkabı giyilir."],
+      kazanim: ["Denge ve koordinasyon", "Sayı ve sıra bilgisi", "Kendi başarısını takip etme"]
+    },
+    {
+      id: "ip-atlama", ad: "İp Atlama", kat: "ritim", renk: "#e8a317",
+      oyuncu: [1, 10], sure: 15, mekan: "Açık alan, spor salonu", malzeme: ["Kısa veya uzun atlama ipi"], yas: "6+",
+      oz: { ritim: 3, hareket: 3, basari: 2, sosyal: 2, odak: 1 },
+      ozet: "Tek başına ya da iki kişinin çevirdiği uzun ipe tekerlemeler eşliğinde girip atlanan ritim oyunu.",
+      kurallar: [
+        "Uzun ip iki kişi tarafından çevrilir, diğerleri sırayla ipe girer.",
+        "Tekerleme bitene kadar ipe takılmadan atlayan oyuncu puan kazanır.",
+        "İpe takılan oyuncu ipi çevirenlerden biriyle yer değiştirir.",
+        "Tek kişilik ipte süre veya ardışık atlama sayısı rekor olarak tutulabilir."
+      ],
+      oyku: "Atlarken söylenen tekerlemeler bölgeden bölgeye değişir ve büyüklerle yapılan görüşmelerde en çok hatırlanan ögelerdendir.",
+      guvenlik: ["İp çevirenler ipi boyun hizasının üstüne kaldırmaz.", "Ara verme ve su içme molası planlanır."],
+      kazanim: ["Kondisyon ve ritim duygusu", "Sıra bekleme", "Ortak tempo yakalama"]
+    },
+    {
+      id: "mendil-kapmaca", ad: "Mendil Kapmaca", kat: "takim", renk: "#c2185b",
+      oyuncu: [10, 20], sure: 20, mekan: "Açık alan veya spor salonu", malzeme: ["Bir mendil veya bez parçası"], yas: "7+",
+      oz: { hiz: 3, refleks: 3, takim: 3, rekabet: 3, strateji: 1, hareket: 3 },
+      ozet: "Numaraları söylenen iki rakibin ortadaki mendili kapıp kendi takımına kaçmaya çalıştığı hız oyunu.",
+      kurallar: [
+        "İki takım karşılıklı sıralanır ve oyunculara aynı numaralar verilir.",
+        "Ortada bir oyun yöneticisi mendili tutar ve bir numara söyler.",
+        "O numaradaki iki oyuncu mendili kapmak için koşar.",
+        "Mendili kapan oyuncu rakibine dokunulmadan takımına dönerse takımı puan alır.",
+        "Mendili alan oyuncuya dokunulursa puan rakip takıma geçer."
+      ],
+      oyku: "Okul bahçelerinde ve köy düğünlerinde gençlerin sıkça oynadığı, seyircisiyle birlikte heyecan yaratan bir takım oyunudur.",
+      guvenlik: ["Çarpışmayı önlemek için koşu mesafesi yeterli tutulur.", "Dokunma hafif ve omuzdan yapılır."],
+      kazanim: ["Reaksiyon hızı", "Takım ruhu", "Strateji ve aldatma becerisi"]
+    },
+    {
+      id: "yedi-kiremit", ad: "Yedi Kiremit", kat: "takim", renk: "#8e24aa",
+      oyuncu: [6, 14], sure: 25, mekan: "Açık alan", malzeme: ["7 yassı taş veya karton blok", "Yumuşak top"], yas: "8+",
+      oz: { takim: 3, nisan: 2, hiz: 2, strateji: 2, rekabet: 3, hareket: 2 },
+      ozet: "Üst üste dizilen taşları topla yıkan takımın, rakibe yakalanmadan kuleyi yeniden dikmeye çalıştığı oyun.",
+      kurallar: [
+        "Yedi yassı taş üst üste dizilerek kule yapılır.",
+        "Atış yapan takım belli bir mesafeden topla kuleyi yıkmaya çalışır.",
+        "Kule yıkılınca atış yapan takım taşları yeniden dizmeye, diğer takım ise onları topla vurmaya çalışır.",
+        "Kuleyi vurulmadan yeniden dizen takım puan kazanır."
+      ],
+      oyku: "Bölgeye göre 'dokuz kiremit' ya da 'yedi taş' adlarıyla da bilinir; kiremit parçalarıyla oynandığı için adını buradan alır.",
+      guvenlik: ["Kiremit yerine kırılmayan karton blok veya yumuşak malzeme kullanılır.", "Top yumuşak olmalıdır."],
+      kazanim: ["İsabet ve koordinasyon", "Takım stratejisi", "Hızlı rol değişimi"]
+    },
+    {
+      id: "kosebent", ad: "Köşe Kapmaca", kat: "takim", renk: "#d81b60",
+      oyuncu: [5, 5], sure: 15, mekan: "Dört köşeli alan, sınıf, bahçe", malzeme: ["Köşeleri belirlemek için tebeşir veya huni"], yas: "6+",
+      oz: { hiz: 3, refleks: 3, strateji: 1, sosyal: 2, hareket: 2 },
+      ozet: "Dört köşedeki oyuncuların yer değiştirirken ortadaki ebenin boş köşeyi kapmaya çalıştığı hız oyunu.",
+      kurallar: [
+        "Dört oyuncu köşelere, ebe ortaya geçer.",
+        "Köşedeki oyuncular göz işaretiyle anlaşarak yer değiştirir.",
+        "Ebe boşalan köşeyi kaparsa köşesiz kalan oyuncu ebe olur."
+      ],
+      oyku: "Az malzeme ve küçük alanla oynanabildiği için teneffüs aralarında en sık tercih edilen oyunlardandır.",
+      guvenlik: ["Köşeler duvar kenarına çok yakın seçilmez."],
+      kazanim: ["Göz iletişimi", "Hızlı karar", "Fırsat kollama"]
+    },
+    {
+      id: "halat-cekme", ad: "Halat Çekme", kat: "takim", renk: "#6a1b9a",
+      oyuncu: [8, 20], sure: 10, mekan: "Çim veya yumuşak zemin", malzeme: ["Kalın halat", "Orta çizgi için bant veya tebeşir"], yas: "8+",
+      oz: { takim: 3, rekabet: 3, hareket: 3, ritim: 1 },
+      ozet: "İki takımın halatın iki ucundan çekerek orta işareti kendi tarafına geçirmeye çalıştığı güç ve uyum oyunu.",
+      kurallar: [
+        "Takımlar halatın iki ucuna eşit sayıda yerleşir.",
+        "Başlama işaretiyle iki takım halatı kendi tarafına çeker.",
+        "Halatın ortasındaki işareti kendi çizgisine geçiren takım kazanır."
+      ],
+      oyku: "Bayramlarda, şenliklerde ve okul spor günlerinde topluluğun birlikte katıldığı bir yarışma olarak sürdürülür.",
+      guvenlik: ["Halat ele ve bileğe dolanmaz.", "Takımların toplam gücü dengelenir.", "Yumuşak zemin tercih edilir."],
+      kazanim: ["Ortak ritim", "Dayanışma", "Kas gücü"]
+    },
+    {
+      id: "bestas", ad: "Beştaş", kat: "beceri", renk: "#00897b",
+      oyuncu: [1, 4], sure: 15, mekan: "Sınıf, masa veya zemin", malzeme: ["Beş küçük, yuvarlak taş"], yas: "7+",
+      oz: { odak: 3, basari: 3, refleks: 2, nisan: 1 },
+      ozet: "Havaya atılan bir taş yere düşmeden yerdeki taşları toplamaya dayanan el becerisi oyunu.",
+      kurallar: [
+        "Beş taş yere atılır; bir taş seçilip havaya fırlatılır.",
+        "Taş havadayken yerdeki taşlardan biri alınır ve düşen taş aynı elle yakalanır (birler).",
+        "Sonraki aşamalarda taşlar ikişer, üçer ve dörder alınır.",
+        "Taşı düşüren oyuncunun sırası rakibe geçer; aşamaları ilk bitiren kazanır."
+      ],
+      oyku: "Özellikle kız çocuklarının bahçe ve avlu oyunu olarak bilinir; aşama adları yöreden yöreye değişir.",
+      guvenlik: ["Taşlar keskin kenarlı olmamalıdır."],
+      kazanim: ["El-göz koordinasyonu", "İnce motor beceri", "Seviye atlama motivasyonu"]
+    },
+    {
+      id: "misket", ad: "Misket", kat: "beceri", renk: "#26a69a",
+      oyuncu: [2, 6], sure: 20, mekan: "Toprak veya düz zemin", malzeme: ["Cam veya ahşap misketler", "Çizilmiş daire ya da küçük çukur"], yas: "7+",
+      oz: { nisan: 3, odak: 3, strateji: 1, rekabet: 2, basari: 2 },
+      ozet: "Misketleri parmakla fırlatarak rakip misketlere isabet ettirmeye ya da çukura sokmaya dayalı nişan oyunu.",
+      kurallar: [
+        "Yere bir daire çizilir; her oyuncu daireye eşit sayıda misket koyar.",
+        "Belirlenen çizgiden sırayla atış yapılır.",
+        "Atılan misketle daire dışına çıkarılan misketler puan olarak sayılır.",
+        "Okulda oynanırken misketler sonunda sahiplerine geri verilir."
+      ],
+      oyku: "Renkli misket koleksiyonları ve özel atış teknikleri kuşaklar boyu çocukların gurur kaynağı olmuştur.",
+      guvenlik: ["Küçük yaş grubunda yutma riskine dikkat edilir.", "Misketler ağza alınmaz."],
+      kazanim: ["İsabet ve odak", "Mesafe ve kuvvet tahmini", "Kurallı rekabet"]
+    },
+    {
+      id: "korebe", ad: "Körebe", kat: "aksiyon", renk: "#ef6c00",
+      oyuncu: [5, 15], sure: 15, mekan: "Engelsiz, yumuşak zeminli alan", malzeme: ["Göz bağı"], yas: "6+",
+      oz: { kesif: 3, sosyal: 3, refleks: 2, odak: 2, hareket: 1 },
+      ozet: "Gözleri bağlı ebenin sesleri takip ederek arkadaşlarını yakalayıp tanımaya çalıştığı oyun.",
+      kurallar: [
+        "Ebenin gözleri bağlanır ve birkaç kez kendi etrafında döndürülür.",
+        "Diğer oyuncular alan içinde dolaşır, ebeye seslenir.",
+        "Ebe yakaladığı kişiyi dokunarak tanımaya çalışır.",
+        "Doğru tahmin edilen oyuncu yeni ebe olur."
+      ],
+      oyku: "Kalabalık aile buluşmalarında ve kış akşamlarında evlerin içinde bile oynanan, kahkaha dolu bir oyundur.",
+      guvenlik: ["Alan engelsiz olmalı ve bir gözetmen ebeyi takip etmelidir.", "Ebe çok hızlı döndürülmez."],
+      kazanim: ["İşitsel dikkat", "Güven ve empati", "Arkadaşlarını tanıma"]
+    },
+    {
+      id: "topac", ad: "Topaç", kat: "beceri", renk: "#00796b",
+      oyuncu: [1, 6], sure: 15, mekan: "Düz, sert zemin", malzeme: ["Ahşap topaç", "Topaç ipi"], yas: "8+",
+      oz: { basari: 3, odak: 3, nisan: 1, rekabet: 2 },
+      ozet: "İpe sarılan topacın fırlatılarak en uzun süre döndürülmeye çalışıldığı beceri oyunu.",
+      kurallar: [
+        "İp topacın etrafına sıkıca sarılır.",
+        "Topaç bilek hareketiyle yere fırlatılır ve ip geri çekilir.",
+        "En uzun süre dönen topacın sahibi kazanır; düello biçiminde de oynanabilir."
+      ],
+      oyku: "Ustaların ahşaptan oyduğu topaçlar pazar yerlerinde satılır, her çocuğun kendine özgü atış tekniği olurdu.",
+      guvenlik: ["Atış yaparken çevrede kimse olmamalıdır."],
+      kazanim: ["Sabır ve tekrar yoluyla ustalaşma", "Bilek ve parmak becerisi"]
+    },
+    {
+      id: "ac-kapiyi", ad: "Aç Kapıyı Bezirgânbaşı", kat: "ritim", renk: "#fbc02d",
+      oyuncu: [8, 20], sure: 15, mekan: "Bahçe veya salon", malzeme: ["Malzeme gerekmez"], yas: "6+",
+      oz: { ritim: 2, sosyal: 3, takim: 2, kesif: 1 },
+      ozet: "Kol kola köprü kuran iki oyuncunun altından tekerlemeyle geçen kafilenin, son geçeni yakalayıp takımlara ayrıldığı oyun.",
+      kurallar: [
+        "İki oyuncu ellerini birleştirip köprü yapar ve gizlice birer taraf adı seçer.",
+        "Diğerleri sıra hâlinde tekerleme söyleyerek köprünün altından geçer.",
+        "Tekerleme bitince köprünün altındaki oyuncu yakalanır ve taraf seçer.",
+        "Herkes taraf seçtikten sonra iki takım halat çekme gibi birbirini çeker."
+      ],
+      oyku: "Tekerlemesi neredeyse herkesçe bilinen, büyükanne ve büyükbabaların torunlarıyla hemen oynayabildiği ortak bir kültür ögesidir.",
+      guvenlik: ["Son çekme aşamasında kollar zorlanmaz."],
+      kazanim: ["Ritim ve sözlü kültür", "Grup aidiyeti", "Seçim yapma"]
+    }
+  ];
+
+  const bolgeler = [
+    { id: "marmara", ad: "Marmara" },
+    { id: "ege", ad: "Ege" },
+    { id: "akdeniz", ad: "Akdeniz" },
+    { id: "ic-anadolu", ad: "İç Anadolu" },
+    { id: "karadeniz", ad: "Karadeniz" },
+    { id: "dogu-anadolu", ad: "Doğu Anadolu" },
+    { id: "guneydogu", ad: "Güneydoğu Anadolu" }
+  ];
+
+  const haftaPlani = [
+    { h: 1, tema: "Tanışma ve takım oyunları", oneri: ["mendil-kapmaca", "ac-kapiyi"] },
+    { h: 2, tema: "Aksiyon ve refleks", oneri: ["yakan-top", "kosebent"] },
+    { h: 3, tema: "Strateji günü", oneri: ["mangala", "uc-tas"] },
+    { h: 4, tema: "Ritim ve parkur", oneri: ["seksek", "ip-atlama"] },
+    { h: 5, tema: "Beceri atölyesi", oneri: ["bestas", "misket", "topac"] },
+    { h: 6, tema: "Keşif ve saklanma", oneri: ["saklambac", "korebe"] },
+    { h: 7, tema: "Takım turnuvası", oneri: ["yedi-kiremit", "halat-cekme"] },
+    { h: 8, tema: "Öğrenci seçimi ve şenlik", oneri: ["dokuz-tas", "yakan-top"] }
+  ];
+
+  return { ozellikler, turler, kategoriler, oyunlar, bolgeler, haftaPlani };
+})();
+</script>
+<script>
+/* Oyun Köprüsü - grafik ve istatistik yardımcıları (harici kütüphane kullanılmaz) */
+window.OK_CHART = (function () {
+  const NS = "http://www.w3.org/2000/svg";
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (v, d = 1) => (v == null || isNaN(v)) ? "–" : Number(v).toLocaleString("tr-TR", { maximumFractionDigits: d, minimumFractionDigits: 0 });
+
+  function niceMax(v) {
+    if (v <= 0) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(v)));
+    const n = v / p;
+    return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
+  }
+
+  /* Gruplanmış çubuk grafik: groups = [{ad, seriler:[{ad, deger, renk}]}] */
+  function bars(svg, groups, unit) {
+    const W = svg.clientWidth || 500, H = svg.clientHeight || 290;
+    const m = { l: 56, r: 12, t: 30, b: 34 };
+    const all = groups.flatMap(g => g.seriler.map(s => s.deger || 0));
+    const max = niceMax(Math.max(...all, 0) * 1.1);
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    let out = "";
+    for (let i = 0; i <= 4; i++) {
+      const y = m.t + ih - ih * i / 4;
+      out += `<line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end">${fmt(max * i / 4, 0)}</text>`;
+    }
+    const gw = iw / groups.length;
+    groups.forEach((g, gi) => {
+      const n = g.seriler.length, bw = Math.min(56, (gw * 0.7) / n);
+      const x0 = m.l + gi * gw + (gw - bw * n) / 2;
+      g.seriler.forEach((s, si) => {
+        const h = ih * (s.deger || 0) / max, x = x0 + si * bw, y = m.t + ih - h;
+        out += `<rect x="${x + 2}" y="${y}" width="${bw - 4}" height="${h}" rx="5" fill="${s.renk}"><title>${esc(g.ad + " " + s.ad + ": " + fmt(s.deger))}</title></rect>`;
+        out += `<text x="${x + bw / 2}" y="${y - 6}" text-anchor="middle">${fmt(s.deger, 0)}</text>`;
+      });
+      out += `<text x="${m.l + gi * gw + gw / 2}" y="${H - 10}" text-anchor="middle">${esc(g.ad)}</text>`;
+    });
+    out += `<text x="${m.l}" y="16">${esc(unit || "")}</text>`;
+    svg.innerHTML = out;
+  }
+
+  /* Öğrenci bazında değişim: noktalar, her grupta ortalama çizgisi */
+  function dots(svg, sets) {
+    const W = svg.clientWidth || 500, H = svg.clientHeight || 290;
+    const m = { l: 56, r: 12, t: 24, b: 34 };
+    const vals = sets.flatMap(s => s.degerler);
+    if (!vals.length) { svg.innerHTML = `<text x="20" y="40">Veri girildiğinde burada görünür.</text>`; return; }
+    let lo = Math.min(...vals, 0), hi = Math.max(...vals, 0);
+    const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad;
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const Y = v => m.t + ih - (v - lo) / (hi - lo) * ih;
+    let out = "";
+    for (let i = 0; i <= 4; i++) {
+      const v = lo + (hi - lo) * i / 4, y = Y(v);
+      out += `<line class="ax" x1="${m.l}" x2="${W - m.r}" y1="${y}" y2="${y}"/><text x="${m.l - 8}" y="${y + 4}" text-anchor="end">${fmt(v, 0)}</text>`;
+    }
+    out += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke="currentColor" stroke-dasharray="4 4" opacity=".6"/>`;
+    const gw = iw / sets.length;
+    sets.forEach((s, si) => {
+      const cx = m.l + gw * si + gw / 2;
+      s.degerler.forEach((v, i) => {
+        const jit = ((i * 37) % 23 - 11) / 11 * gw * 0.22;
+        out += `<circle cx="${cx + jit}" cy="${Y(v)}" r="5" fill="${s.renk}" opacity=".75"/>`;
+      });
+      const ort = s.degerler.reduce((a, b) => a + b, 0) / (s.degerler.length || 1);
+      if (s.degerler.length) out += `<line x1="${cx - gw * 0.32}" x2="${cx + gw * 0.32}" y1="${Y(ort)}" y2="${Y(ort)}" stroke="${s.renk}" stroke-width="4" stroke-linecap="round"/><text x="${cx + gw * 0.34}" y="${Y(ort) + 4}">${fmt(ort)}</text>`;
+      out += `<text x="${cx}" y="${H - 10}" text-anchor="middle">${esc(s.ad)}</text>`;
+    });
+    out += `<text x="${m.l}" y="14">Son test − ön test</text>`;
+    svg.innerHTML = out;
+  }
+
+  /* İstatistik */
+  const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN;
+  const sd = a => { if (a.length < 2) return NaN; const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / (a.length - 1)); };
+
+  function betacf(a, b, x) {
+    let qab = a + b, qap = a + 1, qam = a - 1, c = 1, d = 1 - qab * x / qap;
+    if (Math.abs(d) < 1e-30) d = 1e-30; d = 1 / d; let h = d;
+    for (let m = 1; m <= 200; m++) {
+      const m2 = 2 * m;
+      let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+      d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d; h *= d * c;
+      aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+      d = 1 + aa * d; if (Math.abs(d) < 1e-30) d = 1e-30; c = 1 + aa / c; if (Math.abs(c) < 1e-30) c = 1e-30; d = 1 / d;
+      const del = d * c; h *= del; if (Math.abs(del - 1) < 3e-7) break;
+    }
+    return h;
+  }
+  function gammaln(x) {
+    const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t); let s = 1.000000000190015;
+    for (const v of c) s += v / ++y;
+    return -t + Math.log(2.5066282746310005 * s / x);
+  }
+  function ibeta(a, b, x) {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    const bt = Math.exp(gammaln(a + b) - gammaln(a) - gammaln(b) + a * Math.log(x) + b * Math.log(1 - x));
+    return x < (a + 1) / (a + b + 2) ? bt * betacf(a, b, x) / a : 1 - bt * betacf(b, a, 1 - x) / b;
+  }
+  /* İki bağımsız grup için Welch t testi (iki yönlü) */
+  function welch(a, b) {
+    if (a.length < 2 || b.length < 2) return null;
+    const va = sd(a) ** 2 / a.length, vb = sd(b) ** 2 / b.length;
+    const t = (mean(a) - mean(b)) / Math.sqrt(va + vb);
+    const df = (va + vb) ** 2 / (va ** 2 / (a.length - 1) + vb ** 2 / (b.length - 1));
+    const p = ibeta(df / 2, 0.5, df / (df + t * t));
+    const sp = Math.sqrt(((a.length - 1) * sd(a) ** 2 + (b.length - 1) * sd(b) ** 2) / (a.length + b.length - 2));
+    return { t, df, p, d: (mean(a) - mean(b)) / sp };
+  }
+
+  return { bars, dots, mean, sd, welch, fmt, esc };
+})();
+</script>
+<script>
+/* Oyun Köprüsü - uygulama mantığı */
+{
+  const D = window.OK_DATA, C = window.OK_CHART, esc = C.esc, fmt = C.fmt;
+  const $ = id => document.getElementById(id);
+  const KEY = "oyunkoprusu.v1";
+  const oyunById = Object.fromEntries(D.oyunlar.map(o => [o.id, o]));
+  const METRIK = [
+    { id: "ekran", ad: "Ekran süresi", birim: "dk/gün", iyi: -1 },
+    { id: "adim", ad: "Günlük adım", birim: "adım/gün", iyi: 1 },
+    { id: "dikkat", ad: "Dikkat puanı", birim: "puan (0–100)", iyi: 1 },
+    { id: "etkilesim", ad: "Akran etkileşimi", birim: "puan (0–20)", iyi: 1 }
+  ];
+  const RENK = { don: "#9fb3ea", dson: "#2346a8", kon: "#ffd98a", kson: "#e0a100" };
+
+  /* ---------- veri saklama ---------- */
+  const bos = () => ({ kayitlar: [], grup: { sayi: 30, onek: "D", bas: "" }, oturumlar: [], olcumler: [], ornekOlcum: false });
+  let S;
+  try { S = Object.assign(bos(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { S = bos(); }
+  const kaydet = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } };
+  const uid = () => Math.random().toString(36).slice(2, 9);
+
+  /* ---------- genel yardımcılar ---------- */
+  function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2400); }
+  function modalAc(html) { $("mIcerik").innerHTML = html; $("modal").hidden = false; $("mKapat").focus(); }
+  function modalKapat() { $("modal").hidden = true; }
+  $("mKapat").addEventListener("click", modalKapat);
+  $("modal").addEventListener("click", e => { if (e.target.id === "modal") modalKapat(); });
+  addEventListener("keydown", e => { if (e.key === "Escape") modalKapat(); });
+  const bugun = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const trTarih = s => { if (!s) return ""; const [y, m, d] = s.split("-"); return `${d}.${m}.${y}`; };
+  const mekanTip = o => ({ ic: /sınıf|masa|salon/i.test(o.mekan), dis: /açık|bahçe|zemin|çim|toprak|beton|alan/i.test(o.mekan) });
+  const kisi = o => o.oyuncu[0] === o.oyuncu[1] ? `${o.oyuncu[0]} kişi` : `${o.oyuncu[0]}–${o.oyuncu[1]} kişi`;
+
+  function disaAktar(baslik, metin, dosya, tip) {
+    modalAc(`<h2 id="mBaslik">${esc(baslik)}</h2><textarea id="dxMetin" rows="12" readonly>${esc(metin)}</textarea>
+      <div class="row"><button class="btn" id="dxKopya">Kopyala</button><button class="btn line" id="dxIndir">Dosya olarak indir</button></div>`);
+    $("dxKopya").onclick = async () => { try { await navigator.clipboard.writeText(metin); toast("Panoya kopyalandı"); } catch (e) { $("dxMetin").select(); toast("Metni seçip kopyalayın"); } };
+    $("dxIndir").onclick = () => {
+      try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([metin], { type: tip })); a.download = dosya; document.body.appendChild(a); a.click(); a.remove(); toast("İndirme başlatıldı"); }
+      catch (e) { toast("İndirme desteklenmiyor, Kopyala düğmesini kullanın"); }
+    };
+  }
+
+  /* ---------- yönlendirme ---------- */
+  const VIEWS = ["ana", "eslestir", "atlas", "kartlar", "takip", "analiz", "harita"];
+  function git() {
+    let h = location.hash.slice(1); if (h === "sozlu") h = "atlas";
+    const v = VIEWS.includes(h) ? h : "ana";
+    VIEWS.forEach(x => $("v-" + x).hidden = x !== v);
+    document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + v));
+    const r = { ana: renderAna, atlas: renderAtlas, kartlar: renderKartlar, takip: renderTakip, analiz: renderAnaliz, harita: renderHarita }[v];
+    if (r) r();
+    if (location.hash !== "#sozlu") window.scrollTo(0, 0); else $("sozlu").scrollIntoView();
+  }
+  addEventListener("hashchange", git);
+
+  /* ---------- ana sayfa ---------- */
+  const MODS = [
+    ["eslestir", "Eşleştirme motoru", "Dijital oyunda sevdiğin özellikleri seç, sana en uygun geleneksel oyunları bul.", "#2346a8", "M6 16h8M18 16h8M14 10l4 6-4 6"],
+    ["atlas", "Oyun atlası", "Kurallar, oynanış ve kuşaktan kuşağa aktarılan hikâyeler.", "#e0a100", "M6 8h8v16H6zM18 8h8v16h-8z"],
+    ["kartlar", "Etkinlik kartları", "Süre, malzeme, güvenlik ve kazanımlarla yazdırılabilir kartlar.", "#ff6b57", "M8 6h16v20H8zM12 12h8M12 17h8"],
+    ["takip", "8 hafta takip", "Haftalık oyun oturumlarını ve öğrenci katılımını kaydet.", "#2a9d8f", "M6 24V14M12 24V9M18 24V16M24 24V6"],
+    ["analiz", "Analiz paneli", "Ön test ve son test verilerini grafiklerle karşılaştır.", "#172f78", "M6 24l6-8 5 4 9-12"],
+    ["harita", "Kültür haritası", "Büyüklerden derlenen oyunların bölge ve kuşak dağılımı.", "#c2185b", "M16 4c-5 0-8 4-8 8 0 6 8 14 8 14s8-8 8-14c0-4-3-8-8-8z"]
+  ];
+  function renderAna() {
+    const haftaDolu = D.haftaPlani.filter(h => S.oturumlar.some(o => +o.hafta === h.h)).length;
+    $("anaFigs").innerHTML = [
+      [D.oyunlar.length, "geleneksel oyun"], [S.kayitlar.length, "sözlü tarih kaydı"],
+      [S.oturumlar.length, "oyun oturumu"], [haftaDolu + "/8", "hafta tamamlandı"]
+    ].map(([b, s]) => `<div class="fig"><b>${b}</b><span>${s}</span></div>`).join("");
+    $("anaMods").innerHTML = MODS.map(([h, t, p, c, d]) => `<a class="mod" href="#${h}"><span class="ic" style="background:${c}"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg></span><span><h3>${t}</h3><p>${p}</p></span></a>`).join("");
+  }
+
+  /* ---------- eşleştirme ---------- */
+  const secTur = new Set(), secOz = new Set();
+  function renderSecim() {
+    $("turSec").innerHTML = D.turler.map(t => `<button class="chip ${secTur.has(t.id) ? "on" : ""}" data-t="${t.id}" aria-pressed="${secTur.has(t.id)}">${t.ad}<small>${t.aciklama}</small></button>`).join("");
+    $("ozSec").innerHTML = Object.entries(D.ozellikler).map(([k, v]) => `<button class="chip ${secOz.has(k) ? "on" : ""}" data-o="${k}" aria-pressed="${secOz.has(k)}">${v}</button>`).join("");
+  }
+  $("turSec").addEventListener("click", e => {
+    const b = e.target.closest("[data-t]"); if (!b) return;
+    const t = D.turler.find(x => x.id === b.dataset.t);
+    if (secTur.has(t.id)) { secTur.delete(t.id); t.oz.forEach(o => { if (![...secTur].some(id => D.turler.find(x => x.id === id).oz.includes(o))) secOz.delete(o); }); }
+    else { secTur.add(t.id); t.oz.forEach(o => secOz.add(o)); }
+    renderSecim();
+  });
+  $("ozSec").addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (!b) return; secOz.has(b.dataset.o) ? secOz.delete(b.dataset.o) : secOz.add(b.dataset.o); renderSecim(); });
+  $("eslesSifir").addEventListener("click", () => { secTur.clear(); secOz.clear(); renderSecim(); $("sonuc").innerHTML = ""; });
+
+  function eslestir() {
+    if (!secOz.size) { $("sonuc").innerHTML = `<p class="note">Önce bir oyun türü ya da en az bir özellik seçin.</p>`; return; }
+    const n = +$("fKisi").value || 0, mk = $("fMekan").value, sMax = +$("fSure").value || 60;
+    const oz = [...secOz];
+    const list = D.oyunlar.map(o => {
+      let puan = oz.reduce((s, k) => s + (o.oz[k] || 0), 0) / (3 * oz.length);
+      const uyari = [];
+      if (n && (n < o.oyuncu[0] || n > o.oyuncu[1])) { puan *= 0.8; uyari.push(`${kisi(o)} ile oynanır`); }
+      if (mk && !mekanTip(o)[mk]) { puan *= 0.85; uyari.push(o.mekan); }
+      if (o.sure > sMax) { puan *= 0.9; uyari.push(`yaklaşık ${o.sure} dk sürer`); }
+      return { o, puan: Math.round(puan * 100), uyari };
+    }).filter(x => x.puan > 0).sort((a, b) => b.puan - a.puan).slice(0, 6);
+    const turAd = [...secTur].map(id => D.turler.find(t => t.id === id).ad.toLowerCase());
+    $("sonuc").innerHTML = `<h2>Sana önerilen oyunlar</h2>` + list.map((x, i) => {
+      const eslesen = oz.filter(k => x.o.oz[k]);
+      return `<div class="res"><span class="rank" style="background:${x.o.renk}">${i + 1}</span>
+        <div><h3>${esc(x.o.ad)}</h3><p class="muted" style="margin:2px 0 6px">${esc(x.o.ozet)}</p>
+        <div class="tags">${Object.keys(x.o.oz).map(k => `<span class="tag ${secOz.has(k) ? "hit" : ""}">${D.ozellikler[k]}</span>`).join("")}</div>
+        <p style="margin:8px 0 0;font-size:15px">${turAd.length ? `Sevdiğin ${esc(turAd.join(", "))} oyunlarındaki ` : "Seçtiğin "}<b>${eslesen.map(k => D.ozellikler[k].toLowerCase()).join(", ")}</b> duygusunu bu oyunda da yaşarsın.${x.uyari.length ? ` <span class="muted">Not: ${esc(x.uyari.join("; "))}.</span>` : ""}</p>
+        <div class="meter" aria-hidden="true"><i style="width:${x.puan}%"></i></div></div>
+        <div class="act"><div class="pct">%${x.puan}</div><button class="btn small" data-oyun="${x.o.id}">Kurallar</button></div></div>`;
+    }).join("");
+  }
+  $("eslesBtn").addEventListener("click", eslestir);
+  document.addEventListener("click", e => { const b = e.target.closest("[data-oyun]"); if (b) oyunDetay(b.dataset.oyun); });
+
+  /* ---------- atlas ---------- */
+  function oyunDetay(id) {
+    const o = oyunById[id]; if (!o) return;
+    const kay = S.kayitlar.filter(k => k.oyun === id);
+    modalAc(`<div style="background:${o.renk};color:#fff;margin:-24px -24px 16px;padding:24px 24px 18px;border-radius:20px 20px 0 0">
+      <span style="font-weight:800;font-size:13px">${D.kategoriler[o.kat]}</span><h2 id="mBaslik" style="margin:4px 0 6px;font-size:34px">${esc(o.ad)}</h2><p style="margin:0">${esc(o.ozet)}</p></div>
+      <div class="meta" style="font-size:14px"><span>${kisi(o)}</span><span>${o.sure} dk</span><span>${o.yas} yaş</span><span>${esc(o.mekan)}</span></div>
+      <h3>Nasıl oynanır?</h3><ol>${o.kurallar.map(k => `<li>${esc(k)}</li>`).join("")}</ol>
+      <h3>Malzemeler</h3><ul>${o.malzeme.map(k => `<li>${esc(k)}</li>`).join("")}</ul>
+      <h3>Kuşaktan kuşağa</h3><p>${esc(o.oyku)}</p>
+      <h3>Güvenlik</h3><ul>${o.guvenlik.map(k => `<li>${esc(k)}</li>`).join("")}</ul>
+      <h3>Kazanımlar</h3><ul>${o.kazanim.map(k => `<li>${esc(k)}</li>`).join("")}</ul>
+      <div class="tags">${Object.keys(o.oz).map(k => `<span class="tag">${D.ozellikler[k]}</span>`).join("")}</div>
+      ${kay.length ? `<h3>Büyüklerimiz anlatıyor (${kay.length})</h3>${kay.map(k => `<p><b>${esc(k.kod)}</b>${k.yil ? `, ${esc(k.yil)} doğumlu` : ""}${k.il ? `, ${esc(k.il)}` : ""}: ${esc(k.not || k.yerel || "")}</p>`).join("")}` : ""}`);
+  }
+  function atlasSecenekleri() {
+    const katOpt = `<option value="">Tümü</option>` + Object.entries(D.kategoriler).map(([k, v]) => `<option value="${k}">${v}</option>`).join("");
+    $("aKat").innerHTML = katOpt; $("kartKat").innerHTML = katOpt;
+    $("kBolge").innerHTML = `<option value="">Seçin</option>` + D.bolgeler.map(b => `<option value="${b.id}">${b.ad}</option>`).join("");
+    $("kOyun").innerHTML = D.oyunlar.map(o => `<option value="${o.id}">${o.ad}</option>`).join("") + `<option value="diger">Diğer (yeni oyun)</option>`;
+    $("oOyun").innerHTML = D.oyunlar.map(o => `<option value="${o.id}">${o.ad}</option>`).join("");
+    $("oHafta").innerHTML = D.haftaPlani.map(h => `<option value="${h.h}">${h.h}. hafta · ${h.tema}</option>`).join("");
+  }
+  function renderAtlas() {
+    const q = $("aAra").value.trim().toLocaleLowerCase("tr"), k = $("aKat").value;
+    const list = D.oyunlar.filter(o => (!k || o.kat === k) && (!q || (o.ad + " " + o.ozet + " " + o.malzeme.join(" ") + " " + Object.keys(o.oz).map(x => D.ozellikler[x]).join(" ")).toLocaleLowerCase("tr").includes(q)));
+    $("atlasGrid").innerHTML = list.length ? list.map(o => `<button class="game" data-oyun="${o.id}">
+      <div class="top" style="background:${o.renk}"><em>${D.kategoriler[o.kat]}</em><b>${esc(o.ad)}</b></div>
+      <div class="body"><p>${esc(o.ozet)}</p><div class="meta"><span>${kisi(o)}</span><span>${o.sure} dk</span><span>${o.yas}</span></div></div></button>`).join("") : `<p class="muted">Aramanıza uygun oyun bulunamadı.</p>`;
+    renderKayitlar();
+  }
+  $("aAra").addEventListener("input", renderAtlas);
+  $("aKat").addEventListener("change", renderAtlas);
+
+  function renderKayitlar() {
+    const bAd = id => (D.bolgeler.find(b => b.id === id) || {}).ad || "";
+    $("kayitList").innerHTML = S.kayitlar.length ? S.kayitlar.slice().reverse().map(k => `<div class="rec">
+      <div class="row between"><b>${esc(k.oyun === "diger" ? k.yerel : (oyunById[k.oyun] || {}).ad || k.yerel)}${k.yerel && k.oyun !== "diger" ? ` <span class="muted">(${esc(k.yerel)})</span>` : ""}</b>
+      <span class="row">${k.ornek ? `<span class="tag">Örnek</span>` : ""}<button class="link" data-sil-kayit="${k.id}">Sil</button></span></div>
+      <div class="meta"><span>${esc(k.kod)}</span>${k.yil ? `<span>${esc(k.yil)} doğumlu</span>` : ""}${k.il ? `<span>${esc(k.il)}</span>` : ""}${k.bolge ? `<span>${esc(bAd(k.bolge))}</span>` : ""}<span>${k.izin ? "İzin alındı" : "İzin bekleniyor"}</span></div>
+      ${k.not ? `<p>${esc(k.not)}</p>` : ""}</div>`).join("") : `<p class="muted">Henüz kayıt yok.</p>`;
+  }
+  $("kayitList").addEventListener("click", e => { const b = e.target.closest("[data-sil-kayit]"); if (!b) return; S.kayitlar = S.kayitlar.filter(k => k.id !== b.dataset.silKayit); kaydet(); renderKayitlar(); toast("Kayıt silindi"); });
+  $("kayitForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const oyun = $("kOyun").value;
+    if (oyun === "diger" && !$("kYerel").value.trim()) { toast("Yeni oyunun adını yazın"); $("kYerel").focus(); return; }
+    S.kayitlar.push({ id: uid(), kod: $("kKod").value.trim(), yil: $("kYil").value, il: $("kIl").value.trim(), bolge: $("kBolge").value, oyun, yerel: $("kYerel").value.trim(), not: $("kNot").value.trim(), izin: $("kIzin").checked, tarih: bugun() });
+    kaydet(); e.target.reset(); renderKayitlar(); toast("Kayıt eklendi");
+  });
+  $("kOrnek").addEventListener("click", () => {
+    const ornek = [
+      ["K01", 1952, "Eskişehir", "ic-anadolu", "yedi-kiremit", "Dokuz kiremit", "Kiremit kırıklarını üst üste dizerdik, bez toptan yapardık."],
+      ["K02", 1958, "Eskişehir", "ic-anadolu", "seksek", "", "Okul yolunda kaldırıma tebeşirle çizer, akşama kadar oynardık."],
+      ["K03", 1961, "Bilecik", "marmara", "mendil-kapmaca", "", "Düğünlerde gençler iki sıra olur, mendili kim kapacak diye herkes izlerdi."],
+      ["K04", 1965, "Afyonkarahisar", "ege", "bestas", "Beştaş (dokuzlama)", "Avluda kız kardeşlerimle oynardık, aşamaların her birinin adı vardı."],
+      ["K05", 1949, "Konya", "ic-anadolu", "mangala", "", "Toprağa kuyu kazıp çekirdekle oynadığımızı hatırlıyorum."],
+      ["K06", 1970, "Trabzon", "karadeniz", "saklambac", "", "Fındık bahçelerinde saklanırdık, sayarken tekerleme söylerdik."],
+      ["K07", 1956, "Erzurum", "dogu-anadolu", "dokuz-tas", "Dokuz taş", "Kışın evde dedemle oynardık, tahtayı tahtaya kazımıştı."],
+      ["K08", 1974, "Antalya", "akdeniz", "ip-atlama", "", "Uzun iple atlarken mahallenin bütün çocukları sıraya girerdi."],
+      ["K09", 1968, "Gaziantep", "guneydogu", "misket", "Bilye", "Bilyelerimizi teneke kutularda saklardık."],
+      ["K10", 1980, "Eskişehir", "ic-anadolu", "yakan-top", "", "Teneffüs zili çalınca ilk iş yakan top takımlarını kurardık."],
+      ["K11", 1954, "Kütahya", "ege", "topac", "", "Topacı babam tornada yapmıştı, ipini de annem örmüştü."],
+      ["K12", 1977, "Eskişehir", "ic-anadolu", "korebe", "", "Bayram ziyaretlerinde kuzenlerle evin salonunda oynardık."],
+      ["K13", 1962, "Bursa", "marmara", "ac-kapiyi", "", "Tekerlemeyi hâlâ ezbere biliyorum, torunlarıma da öğrettim."],
+      ["K14", 1985, "Sivas", "ic-anadolu", "halat-cekme", "", "Köy şenliklerinde mahalleler arasında yapılırdı."]
+    ];
+    S.kayitlar = S.kayitlar.filter(k => !k.ornek).concat(ornek.map(([kod, yil, il, bolge, oyun, yerel, not]) => ({ id: uid(), kod, yil: String(yil), il, bolge, oyun, yerel, not, izin: true, ornek: true, tarih: bugun() })));
+    kaydet(); renderKayitlar(); toast("Örnek kayıtlar yüklendi");
+  });
+
+  /* ---------- kartlar ---------- */
+  function renderKartlar() {
+    const k = $("kartKat").value;
+    $("kartGrid").innerHTML = D.oyunlar.filter(o => !k || o.kat === k).map(o => `<article class="kart" style="--k:${o.renk}">
+      <header><span>${D.kategoriler[o.kat]}</span><h3>${esc(o.ad)}</h3></header>
+      <div class="kv"><div><small>Süre</small><b>${o.sure} dk</b></div><div><small>Katılımcı</small><b>${o.oyuncu[0] === o.oyuncu[1] ? o.oyuncu[0] : o.oyuncu.join("–")}</b></div><div><small>Yaş</small><b>${o.yas}</b></div></div>
+      <section><h4>Malzemeler</h4><ul>${o.malzeme.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>
+      <section><h4>Güvenlik</h4><ul>${o.guvenlik.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>
+      <section><h4>Kazanımlar</h4><ul>${o.kazanim.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section></article>`).join("");
+  }
+  $("kartKat").addEventListener("change", renderKartlar);
+  $("yazdir").addEventListener("click", () => { try { window.print(); } catch (e) { toast("Tarayıcının yazdır komutunu kullanın (Ctrl+P)"); } });
+
+  /* ---------- 8 hafta takip ---------- */
+  const kodlar = () => Array.from({ length: Math.max(1, +S.grup.sayi || 1) }, (_, i) => (S.grup.onek || "D") + String(i + 1).padStart(2, "0"));
+  function haftaTarih(h) { if (!S.grup.bas) return ""; const d = new Date(S.grup.bas + "T12:00:00"); d.setDate(d.getDate() + (h - 1) * 7); return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}`; }
+  function renderTakip() {
+    $("tSayi").value = S.grup.sayi; $("tOnek").value = S.grup.onek; $("tBas").value = S.grup.bas || "";
+    if (!$("oTarih").value) $("oTarih").value = bugun();
+    const K = kodlar();
+    $("oKatilim").innerHTML = K.map(k => `<label><input type="checkbox" value="${k}" checked> ${k}</label>`).join("");
+    const top = S.oturumlar.length, dk = S.oturumlar.reduce((s, o) => s + (+o.sure || 0), 0);
+    const kat = top ? S.oturumlar.reduce((s, o) => s + o.katilan.length / K.length, 0) / top * 100 : 0;
+    const dolu = D.haftaPlani.filter(h => S.oturumlar.some(o => +o.hafta === h.h)).length;
+    $("takipFigs").innerHTML = [[top, "oturum"], [fmt(dk, 0), "dakika oyun"], ["%" + fmt(kat, 0), "ortalama katılım"], [dolu + "/8", "hafta tamamlandı"]].map(([b, s]) => `<div class="fig"><b>${b}</b><span>${s}</span></div>`).join("");
+    $("weeks").innerHTML = D.haftaPlani.map(h => {
+      const os = S.oturumlar.filter(o => +o.hafta === h.h), hdk = os.reduce((s, o) => s + (+o.sure || 0), 0);
+      return `<div class="week ${os.length >= 2 ? "done" : ""}"><header><b>${h.h}. hafta</b><span class="t">${haftaTarih(h.h)}</span></header>
+        <div class="t">${h.tema}</div><div class="prog"><i style="width:${Math.min(100, os.length / 2 * 100)}%"></i></div>
+        <div class="t">${os.length} oturum · ${hdk} dk · Öneri: ${h.oneri.map(id => oyunById[id].ad).join(", ")}</div>
+        <ul>${os.map(o => `<li><span>${trTarih(o.tarih)} · ${esc((oyunById[o.oyun] || {}).ad || "")} · ${o.sure} dk · ${o.katilan.length}/${K.length}</span><button data-sil-oturum="${o.id}" aria-label="Oturumu sil">×</button></li>`).join("")}</ul></div>`;
+    }).join("");
+    $("heat").innerHTML = K.map(k => {
+      const r = top ? S.oturumlar.filter(o => o.katilan.includes(k)).length / top : 0;
+      const a = 0.12 + r * 0.88;
+      return `<div style="background:rgba(35,70,168,${a});color:${r > 0.45 ? "#fff" : "inherit"}" title="${k}: %${Math.round(r * 100)}">${k}<br>%${Math.round(r * 100)}</div>`;
+    }).join("");
+  }
+  $("tKaydet").addEventListener("click", () => { S.grup = { sayi: Math.min(60, Math.max(1, +$("tSayi").value || 1)), onek: $("tOnek").value.trim() || "D", bas: $("tBas").value }; kaydet(); renderTakip(); toast("Grup bilgileri kaydedildi"); });
+  $("oHepsi").addEventListener("click", () => document.querySelectorAll("#oKatilim input").forEach(i => i.checked = true));
+  $("oHicbiri").addEventListener("click", () => document.querySelectorAll("#oKatilim input").forEach(i => i.checked = false));
+  $("oHafta").addEventListener("change", () => { const h = D.haftaPlani.find(x => x.h === +$("oHafta").value); if (h) $("oOyun").value = h.oneri[0]; });
+  $("oturumForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const katilan = [...document.querySelectorAll("#oKatilim input:checked")].map(i => i.value);
+    S.oturumlar.push({ id: uid(), hafta: +$("oHafta").value, tarih: $("oTarih").value, oyun: $("oOyun").value, sure: +$("oSure").value || 0, katilan, not: $("oNot").value.trim() });
+    kaydet(); $("oNot").value = ""; renderTakip(); toast("Oturum kaydedildi");
+  });
+  $("weeks").addEventListener("click", e => { const b = e.target.closest("[data-sil-oturum]"); if (!b) return; S.oturumlar = S.oturumlar.filter(o => o.id !== b.dataset.silOturum); kaydet(); renderTakip(); toast("Oturum silindi"); });
+  $("tOrnek").addEventListener("click", () => {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    if (!S.grup.bas) S.grup.bas = bugun();
+    const K = kodlar(), bas = new Date(S.grup.bas + "T12:00:00");
+    S.oturumlar = [];
+    D.haftaPlani.forEach(h => h.oneri.slice(0, 2).forEach((oy, i) => {
+      const d = new Date(bas); d.setDate(d.getDate() + (h.h - 1) * 7 + i * 2);
+      S.oturumlar.push({ id: uid(), hafta: h.h, tarih: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`, oyun: oy, sure: 45, katilan: K.filter(() => rnd() < 0.87), not: "Örnek oturum", ornek: true });
+    }));
+    kaydet(); renderTakip(); toast("Örnek oturumlar yüklendi");
+  });
+
+  /* ---------- analiz ---------- */
+  let aktifM = "ekran";
+  const sayi = v => (v === "" || v == null || isNaN(+v)) ? null : +v;
+  function degisim(grup, m) { return S.olcumler.filter(r => r.grup === grup && sayi(r[m + "_on"]) != null && sayi(r[m + "_son"]) != null).map(r => +r[m + "_son"] - +r[m + "_on"]); }
+  function seri(grup, m, ek) { return S.olcumler.filter(r => r.grup === grup && sayi(r[m + "_" + ek]) != null).map(r => +r[m + "_" + ek]); }
+  function istat(m) {
+    const dD = degisim("D", m), dK = degisim("K", m), w = C.welch(dD, dK);
+    return { don: C.mean(seri("D", m, "on")), dson: C.mean(seri("D", m, "son")), kon: C.mean(seri("K", m, "on")), kson: C.mean(seri("K", m, "son")), dD, dK, mD: C.mean(dD), mK: C.mean(dK), w };
+  }
+  const pYaz = p => p == null || isNaN(p) ? "–" : p < 0.001 ? "< 0,001" : fmt(p, 3);
+  function renderTabs() {
+    $("mTabs").innerHTML = METRIK.map(m => `<button role="tab" aria-selected="${m.id === aktifM}" data-m="${m.id}">${m.ad}</button>`).join("");
+  }
+  $("mTabs").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if (!b) return; aktifM = b.dataset.m; renderTabs(); renderGrafik(); });
+  function renderGrafik() {
+    const m = METRIK.find(x => x.id === aktifM), s = istat(m.id);
+    $("ornekNot").hidden = !S.ornekOlcum || !S.olcumler.length;
+    $("anFigs").innerHTML = [
+      [(s.mD > 0 ? "+" : "") + fmt(s.mD), "Deney grubu ortalama değişim"],
+      [(s.mK > 0 ? "+" : "") + fmt(s.mK), "Kontrol grubu ortalama değişim"],
+      [s.w ? fmt(s.mD - s.mK) : "–", "Gruplar arası fark (" + m.birim + ")"],
+      [s.w ? (s.w.p < 0.001 ? "p < 0,001" : "p = " + pYaz(s.w.p)) : "–", s.w ? "Etki büyüklüğü d = " + fmt(s.w.d, 2) : "En az 2'şer ölçüm gerekli"]
+    ].map(([b, t]) => `<div class="fig"><b>${b}</b><span>${t}</span></div>`).join("");
+    C.bars($("chBar"), [
+      { ad: "Deney grubu", seriler: [{ ad: "Ön test", deger: s.don, renk: RENK.don }, { ad: "Son test", deger: s.dson, renk: RENK.dson }] },
+      { ad: "Kontrol grubu", seriler: [{ ad: "Ön test", deger: s.kon, renk: RENK.kon }, { ad: "Son test", deger: s.kson, renk: RENK.kson }] }
+    ], m.ad + " · " + m.birim + " · açık renk ön test, koyu renk son test");
+    C.dots($("chDot"), [{ ad: "Deney grubu", degerler: s.dD, renk: RENK.dson }, { ad: "Kontrol grubu", degerler: s.dK, renk: RENK.kson }]);
+    $("anTablo").innerHTML = `<table><thead><tr><th>Ölçüm</th><th>Deney ön</th><th>Deney son</th><th>Deney Δ</th><th>Kontrol ön</th><th>Kontrol son</th><th>Kontrol Δ</th><th>t</th><th>sd</th><th>p</th><th>d</th></tr></thead><tbody>` +
+      METRIK.map(x => { const q = istat(x.id); return `<tr><td>${x.ad} <span class="muted">(${x.birim})</span></td><td>${fmt(q.don)}</td><td>${fmt(q.dson)}</td><td><b>${fmt(q.mD)}</b></td><td>${fmt(q.kon)}</td><td>${fmt(q.kson)}</td><td><b>${fmt(q.mK)}</b></td><td>${q.w ? fmt(q.w.t, 2) : "–"}</td><td>${q.w ? fmt(q.w.df, 1) : "–"}</td><td>${q.w ? pYaz(q.w.p) : "–"}</td><td>${q.w ? fmt(q.w.d, 2) : "–"}</td></tr>`; }).join("") +
+      `</tbody></table><p class="muted small">Δ: son test − ön test. Gruplar arası karşılaştırma Welch t testi ile değişim puanları üzerinden yapılır; d, Cohen etki büyüklüğüdür. Deney n = ${degisim("D", "ekran").length}, kontrol n = ${degisim("K", "ekran").length}.</p>`;
+  }
+  const ALANLAR = METRIK.flatMap(m => [m.id + "_on", m.id + "_son"]);
+  function renderVeri() {
+    $("veriTablo").innerHTML = `<thead><tr><th>Kod</th><th>Grup</th>${METRIK.map(m => `<th>${m.ad} ön</th><th>${m.ad} son</th>`).join("")}<th></th></tr></thead><tbody>` +
+      S.olcumler.map((r, i) => `<tr data-i="${i}"><td><input data-f="kod" value="${esc(r.kod)}" aria-label="Kod"></td><td><select data-f="grup" aria-label="Grup"><option value="D" ${r.grup === "D" ? "selected" : ""}>Deney</option><option value="K" ${r.grup === "K" ? "selected" : ""}>Kontrol</option></select></td>` +
+        ALANLAR.map(f => `<td><input type="number" step="any" data-f="${f}" value="${r[f] ?? ""}" aria-label="${f}"></td>`).join("") + `<td><button class="del" data-del="${i}" aria-label="Satırı sil">×</button></td></tr>`).join("") + `</tbody>`;
+  }
+  function renderAnaliz() { renderTabs(); renderVeri(); requestAnimationFrame(renderGrafik); }
+  $("veriTablo").addEventListener("input", e => {
+    const tr = e.target.closest("tr[data-i]"); if (!tr) return;
+    const r = S.olcumler[+tr.dataset.i]; r[e.target.dataset.f] = e.target.value; S.ornekOlcum = false;
+    kaydet(); clearTimeout(renderVeri.t); renderVeri.t = setTimeout(renderGrafik, 250);
+  });
+  $("veriTablo").addEventListener("click", e => { const b = e.target.closest("[data-del]"); if (!b) return; S.olcumler.splice(+b.dataset.del, 1); kaydet(); renderVeri(); renderGrafik(); });
+  $("satirEkle").addEventListener("click", () => {
+    const n = S.olcumler.filter(r => r.grup === "D").length + 1;
+    S.olcumler.push({ kod: "D" + String(n).padStart(2, "0"), grup: "D" }); kaydet(); renderVeri();
+    const ins = $("veriTablo").querySelectorAll("tbody tr:last-child input"); if (ins[1]) ins[1].focus();
+  });
+  $("anTemizle").addEventListener("click", () => {
+    modalAc(`<h2 id="mBaslik">Tüm ölçümler silinsin mi?</h2><p>Bu işlem analiz tablosundaki tüm satırları kaldırır. Önce yedek almanız önerilir.</p><div class="row"><button class="btn" id="silEvet" style="background:#d23a2a">Evet, sil</button><button class="btn line" id="silHayir">Vazgeç</button></div>`);
+    $("silHayir").onclick = modalKapat;
+    $("silEvet").onclick = () => { S.olcumler = []; S.ornekOlcum = false; kaydet(); modalKapat(); renderAnaliz(); toast("Ölçümler silindi"); };
+  });
+  $("anOrnek").addEventListener("click", () => {
+    let seed = 42; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const nrm = () => { let u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    const satir = (kod, g, deney) => {
+      const e0 = 150 + nrm() * 35, a0 = 6400 + nrm() * 1200, d0 = 62 + nrm() * 10, s0 = 10 + nrm() * 2.5;
+      return { kod, grup: g,
+        ekran_on: Math.round(e0), ekran_son: Math.round(e0 + (deney ? -38 : -4) + nrm() * 18),
+        adim_on: Math.round(a0), adim_son: Math.round(a0 + (deney ? 1450 : 150) + nrm() * 700),
+        dikkat_on: Math.round(d0), dikkat_son: Math.round(d0 + (deney ? 6 : 1) + nrm() * 5),
+        etkilesim_on: +s0.toFixed(1), etkilesim_son: +(s0 + (deney ? 2.4 : 0.3) + nrm() * 1.4).toFixed(1) };
+    };
+    S.olcumler = [];
+    for (let i = 1; i <= 30; i++) S.olcumler.push(satir("D" + String(i).padStart(2, "0"), "D", true));
+    for (let i = 1; i <= 30; i++) S.olcumler.push(satir("K" + String(i).padStart(2, "0"), "K", false));
+    S.ornekOlcum = true; kaydet(); renderAnaliz(); toast("Örnek veri yüklendi");
+  });
+  const CSV_BAS = ["kod", "grup", ...ALANLAR];
+  $("csvVer").addEventListener("click", () => disaAktar("CSV dışa aktar", [CSV_BAS.join(";")].concat(S.olcumler.map(r => CSV_BAS.map(f => r[f] ?? "").join(";"))).join("\n"), "olcumler.csv", "text/csv"));
+  $("csvAc").addEventListener("click", () => {
+    modalAc(`<h2 id="mBaslik">CSV yapıştır</h2><p class="muted">İlk satır başlık olmalı: <code>${CSV_BAS.join(";")}</code>. Grup sütununa D (deney) veya K (kontrol) yazın. Ayraç olarak noktalı virgül, virgül veya sekme kullanılabilir.</p>
+      <textarea id="csvMetin" rows="10"></textarea><label>Ya da dosya seçin<input type="file" id="csvDosya" accept=".csv,.txt"></label>
+      <div class="row"><button class="btn" id="csvYukle">İçe aktar</button></div>`);
+    $("csvDosya").onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => $("csvMetin").value = t); };
+    $("csvYukle").onclick = () => {
+      const satirlar = $("csvMetin").value.trim().split(/\r?\n/).filter(Boolean);
+      if (satirlar.length < 2) { toast("En az bir veri satırı gerekli"); return; }
+      const ay = satirlar[0].includes(";") ? ";" : satirlar[0].includes("\t") ? "\t" : ",";
+      const bas = satirlar[0].split(ay).map(x => x.trim().toLowerCase());
+      const yeni = satirlar.slice(1).map(l => { const c = l.split(ay), o = {}; bas.forEach((b, i) => o[b] = (c[i] || "").trim().replace(",", ".")); o.grup = /^k/i.test(o.grup) ? "K" : "D"; return o; });
+      S.olcumler = yeni; S.ornekOlcum = false; kaydet(); modalKapat(); renderAnaliz(); toast(yeni.length + " satır içe aktarıldı");
+    };
+  });
+
+  /* ---------- harita ---------- */
+  const KUTU = { "marmara": [20, 20, 160, 110], "karadeniz": [190, 10, 470, 85], "ege": [20, 140, 140, 170], "ic-anadolu": [170, 105, 250, 115], "akdeniz": [170, 230, 250, 80], "dogu-anadolu": [430, 105, 250, 115], "guneydogu": [430, 230, 220, 80] };
+  let secBolge = "";
+  function renderHarita() {
+    const say = id => S.kayitlar.filter(k => k.bolge === id).length;
+    const max = Math.max(1, ...D.bolgeler.map(b => say(b.id)));
+    $("map").innerHTML = D.bolgeler.map(b => {
+      const [x, y, w, h] = KUTU[b.id], n = say(b.id), t = n / max;
+      const fill = n ? `rgba(35,70,168,${0.25 + t * 0.75})` : "var(--soft)", ink = n && t > 0.4 ? "#fff" : "currentColor";
+      return `<g data-b="${b.id}" class="${secBolge === b.id ? "sel" : ""}" tabindex="0" role="button" aria-label="${b.ad}: ${n} kayıt"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${fill}"/>
+        <text x="${x + 14}" y="${y + 30}" font-size="19" fill="${ink}">${b.ad}</text><text x="${x + 14}" y="${y + h - 14}" font-size="30" fill="${ink}">${n}</text></g>`;
+    }).join("");
+    renderBolge();
+    const dekad = {}; S.kayitlar.forEach(k => { if (k.yil) { const d = Math.floor(+k.yil / 10) * 10; dekad[d] = (dekad[d] || 0) + 1; } });
+    const dk = Object.keys(dekad).sort(); const dm = Math.max(1, ...Object.values(dekad));
+    $("kusak").innerHTML = dk.length ? dk.map(d => `<div class="r"><span>${d}'lerde doğanlar</span><div><i style="width:${dekad[d] / dm * 100}%"></i></div><span>${dekad[d]}</span></div>`).join("") : `<p class="muted">Doğum yılı girilmiş kayıt yok.</p>`;
+    const oc = {}; S.kayitlar.forEach(k => { const ad = k.oyun === "diger" ? k.yerel : (oyunById[k.oyun] || {}).ad; if (ad) oc[ad] = (oc[ad] || 0) + 1; });
+    const ol = Object.entries(oc).sort((a, b) => b[1] - a[1]).slice(0, 8), om = Math.max(1, ...ol.map(x => x[1]));
+    $("enCok").innerHTML = ol.length ? ol.map(([a, n]) => `<div class="r"><span>${esc(a)}</span><div><i style="width:${n / om * 100}%;background:var(--red)"></i></div><span>${n}</span></div>`).join("") : `<p class="muted">Henüz kayıt yok. <a href="#sozlu">Sözlü tarih kaydı ekleyin.</a></p>`;
+  }
+  function renderBolge() {
+    const b = D.bolgeler.find(x => x.id === secBolge);
+    if (!b) { $("bolgeBaslik").textContent = "Bölge seçin"; $("bolgeList").innerHTML = S.kayitlar.length ? "Haritada bir bölgeye dokunun." : `Henüz kayıt yok. <a href="#sozlu">Sözlü tarih kaydı ekleyin.</a>`; return; }
+    const ks = S.kayitlar.filter(k => k.bolge === b.id);
+    $("bolgeBaslik").textContent = `${b.ad} (${ks.length} kayıt)`;
+    $("bolgeList").innerHTML = ks.length ? ks.map(k => `<div class="rec"><b>${esc(k.oyun === "diger" ? k.yerel : (oyunById[k.oyun] || {}).ad)}</b><div class="meta"><span>${esc(k.kod)}</span>${k.il ? `<span>${esc(k.il)}</span>` : ""}${k.yil ? `<span>${esc(k.yil)}</span>` : ""}</div>${k.not ? `<p>${esc(k.not)}</p>` : ""}</div>`).join("") : "Bu bölgeden henüz kayıt yok.";
+  }
+  $("map").addEventListener("click", e => { const g = e.target.closest("[data-b]"); if (!g) return; secBolge = g.dataset.b; renderHarita(); });
+  $("map").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { const g = e.target.closest("[data-b]"); if (g) { e.preventDefault(); secBolge = g.dataset.b; renderHarita(); } } });
+
+  /* ---------- yedekleme ---------- */
+  $("yedekVer").addEventListener("click", () => disaAktar("Veri yedeği", JSON.stringify(S, null, 1), "oyun-koprusu-yedek.json", "application/json"));
+  $("yedekAl").addEventListener("click", () => {
+    modalAc(`<h2 id="mBaslik">Yedeği yükle</h2><p class="muted">Daha önce aldığınız yedek dosyasını seçin ya da metnini yapıştırın. Mevcut verilerin yerini alır.</p>
+      <label>Yedek dosyası<input type="file" id="ydDosya" accept=".json,.txt"></label><textarea id="ydMetin" rows="8"></textarea>
+      <div class="row"><button class="btn" id="ydYukle">Yükle</button></div>`);
+    $("ydDosya").onchange = e => { const f = e.target.files[0]; if (f) f.text().then(t => $("ydMetin").value = t); };
+    $("ydYukle").onclick = () => { try { S = Object.assign(bos(), JSON.parse($("ydMetin").value)); kaydet(); modalKapat(); git(); toast("Yedek yüklendi"); } catch (e) { toast("Yedek okunamadı"); } };
+  });
+
+  /* ---------- başlat ---------- */
+  const yeniden = () => { if (!$("v-analiz").hidden) renderGrafik(); };
+  const ro = new ResizeObserver(yeniden); ro.observe($("chBar"));
+  atlasSecenekleri(); renderSecim(); git();
+}
+</script>
+</body>
+</html>

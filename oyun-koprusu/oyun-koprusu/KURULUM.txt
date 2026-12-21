@@ -1,0 +1,137 @@
+OYUN KÖPRÜSÜ - KURULUM VE KULLANIM REHBERİ
+==========================================
+
+Oyun Köprüsü; dijital oyun türlerini benzer işlevler sunan geleneksel çocuk
+oyunlarıyla eşleştiren, oyun atlası, etkinlik kartları, 8 haftalık uygulama
+takibi, ön test-son test analiz paneli ve kültürel miras haritası içeren,
+mobil uyumlu bir web uygulamasıdır.
+
+Uygulama tamamen HTML, CSS ve JavaScript ile yazılmıştır. Sunucu, veritabanı,
+internet bağlantısı veya ek program kurulumu GEREKMEZ.
+
+
+1. KLASÖR YAPISI
+----------------
+oyun-koprusu/
+  index.html                  -> Uygulamanın ana sayfası (bunu açın)
+  oyun-koprusu-tek-dosya.html -> Tüm kodların tek dosyada birleştirilmiş hâli
+  css/style.css               -> Görünüm ve renkler
+  js/data.js                  -> Oyunlar, özellikler, dijital oyun türleri, 8 haftalık plan
+  js/charts.js                -> Grafik çizimi ve istatistik hesapları
+  js/app.js                   -> Uygulamanın tüm işlevleri
+  KURULUM.txt                 -> Bu dosya
+
+
+2. BİLGİSAYARDA ÇALIŞTIRMA (EN KOLAY YOL)
+----------------------------------------
+1) ZIP dosyasına sağ tıklayın ve "Tümünü ayıkla" / "Buraya çıkart" seçin.
+2) Açılan "oyun-koprusu" klasörüne girin.
+3) "index.html" dosyasına çift tıklayın.
+4) Uygulama varsayılan tarayıcınızda (Chrome, Edge, Firefox, Safari) açılır.
+
+Not: İnternet yoksa yazı tipleri sistemin standart yazı tipine döner;
+uygulamanın tüm işlevleri yine çalışır.
+
+
+3. TEK DOSYA İLE KULLANIM
+-------------------------
+"oyun-koprusu-tek-dosya.html" dosyası, tüm CSS ve JavaScript kodlarını içinde
+barındırır. Bu dosyayı tek başına e-postayla gönderebilir, USB belleğe
+kopyalayabilir veya akıllı tahtada açabilirsiniz. Çift tıklamanız yeterlidir.
+
+
+4. TELEFON VE TABLETTE KULLANIM
+-------------------------------
+- Tek dosya HTML'i telefona gönderip dosya yöneticisinden tarayıcıyla açın, ya da
+- Aşağıdaki yöntemlerden biriyle internette yayınlayıp bağlantıyı paylaşın.
+Uygulama ekran boyutuna göre kendini düzenler.
+
+
+5. İNTERNETTE YAYINLAMA (İSTEĞE BAĞLI, ÜCRETSİZ)
+-----------------------------------------------
+A) GitHub Pages
+   1) github.com üzerinde yeni bir depo (repository) oluşturun.
+   2) "oyun-koprusu" klasöründeki tüm dosyaları depoya yükleyin.
+   3) Settings > Pages bölümünden "main" dalını seçip kaydedin.
+   4) Birkaç dakika sonra verilen bağlantıdan uygulama açılır.
+
+B) Netlify Drop
+   1) app.netlify.com/drop adresine gidin.
+   2) "oyun-koprusu" klasörünü sayfaya sürükleyip bırakın.
+   3) Size verilen bağlantıyı paylaşın.
+
+
+6. YEREL SUNUCU İLE ÇALIŞTIRMA (GELİŞTİRİCİLER İÇİN, İSTEĞE BAĞLI)
+------------------------------------------------------------------
+Bilgisayarda Python kuruluysa klasörün içinde komut satırını açıp:
+    python -m http.server 8000
+yazın ve tarayıcıda http://localhost:8000 adresine gidin.
+
+
+7. MODÜLLER VE KULLANIMI
+------------------------
+Ana sayfa      : Genel sayılar (oyun, kayıt, oturum, tamamlanan hafta) ve modüllere geçiş.
+Eşleştir       : Dijital oyun türünü ve sevilen özellikleri (hız, strateji, takım
+                 çalışması vb.) seçin; kişi sayısı, mekân ve süreyi girin; "Eşleştir"e
+                 basın. Uygulama uyum yüzdesiyle en uygun 6 geleneksel oyunu sıralar.
+Oyun atlası    : 16 geleneksel oyunun kuralları, malzemeleri, öyküsü, güvenlik notları
+                 ve kazanımları. Arama ve kategori filtresi vardır.
+                 "Sözlü tarih kayıtları" bölümünde büyüklerle yapılan görüşmeleri
+                 kişi kodu (K01, K02...) ile kaydedebilirsiniz.
+Etkinlik kartı : Her oyun için süre, katılımcı, yaş, malzeme, güvenlik ve kazanım kartı.
+                 "Kartları yazdır" ile çıktı alınabilir (Ctrl+P de kullanılabilir).
+8 hafta takip  : Grup öğrenci sayısını, kod ön ekini (D) ve başlangıç tarihini girip
+                 "Grubu kaydet"e basın. Her oturum için hafta, tarih, oyun, süre ve
+                 katılan öğrencileri işaretleyip kaydedin. Haftalık ilerleme ve öğrenci
+                 katılım haritası kendiliğinden oluşur.
+Analiz         : Her öğrenci için kod, grup (Deney/Kontrol) ve 4 ölçümün ön-son test
+                 değerlerini girin (ekran süresi, günlük adım, dikkat puanı, akran
+                 etkileşimi). Grafikler, ortalama değişimler, Welch t testi, p değeri
+                 ve Cohen d etki büyüklüğü kendiliğinden hesaplanır.
+                 Excel'den veri aktarmak için "CSV yapıştır" düğmesini kullanın.
+                 Başlık satırı:
+                 kod;grup;ekran_on;ekran_son;adim_on;adim_son;dikkat_on;dikkat_son;etkilesim_on;etkilesim_son
+Kültür haritası: Sözlü tarih kayıtlarının bölgelere, doğum on yıllarına (kuşaklara) ve
+                 oyunlara göre dağılımı. Bölgeye tıklayınca o bölgenin kayıtları listelenir.
+
+
+8. ÖRNEK VERİLER
+----------------
+Atlas, Takip ve Analiz ekranlarındaki "Örnek ... yükle" düğmeleri, uygulamayı
+denemek için örnek veri oluşturur. Örnek veriler gerçek ölçüm DEĞİLDİR.
+Gerçek çalışmada "Tüm ölçümleri sil" ve kayıtlardaki "Sil" düğmeleriyle
+temizleyip kendi verilerinizi girin.
+
+
+9. VERİLERİN SAKLANMASI VE YEDEKLEME
+------------------------------------
+- Girilen tüm veriler yalnızca kullanılan cihazdaki tarayıcıda (localStorage)
+  saklanır; hiçbir sunucuya gönderilmez.
+- Sayfanın en altındaki "Yedeği al" ile tüm verileri bir JSON dosyası olarak
+  indirebilir ya da kopyalayabilirsiniz.
+- "Yedeği yükle" ile başka bir bilgisayarda verileri geri yükleyebilirsiniz.
+- Tarayıcı geçmişi/çerezleri temizlenirse veriler silinebilir; düzenli yedek alın.
+- Öğrenci ve görüşülen kişiler için ad-soyad yerine kod kullanın.
+
+
+10. ÖZELLEŞTİRME
+----------------
+- Yeni oyun eklemek için js/data.js dosyasındaki "oyunlar" listesine aynı yapıda
+  yeni bir kayıt ekleyin (id, ad, kat, renk, oyuncu, sure, mekan, malzeme, yas,
+  oz, ozet, kurallar, oyku, guvenlik, kazanim).
+- "oz" alanındaki puanlar (1-3) eşleştirme motorunun hesapladığı uyum yüzdesini
+  belirler.
+- 8 haftalık plan js/data.js içindeki "haftaPlani" listesinden değiştirilebilir.
+- Renkler css/style.css dosyasının başındaki değişkenlerden değiştirilebilir.
+- Değişiklikten sonra tek dosya sürümünü güncellemek isterseniz index.html'i
+  kullanmanız yeterlidir; tek dosya sürümü yalnızca kolay paylaşım içindir.
+
+
+11. SORUN GİDERME
+-----------------
+- Sayfa boş görünüyorsa: Tarayıcınızı güncelleyin (Chrome, Edge, Firefox veya
+  Safari'nin güncel sürümü önerilir).
+- Veriler kayboluyorsa: Gizli/özel pencere kullanmayın; gizli pencerede veriler
+  pencere kapanınca silinir.
+- İndirme çalışmıyorsa: Açılan pencerede "Kopyala" düğmesini kullanıp metni bir
+  dosyaya yapıştırın.

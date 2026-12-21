@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oyun Köprüsü</title>
+<meta name="claude:search" content="Oyun Köprüsü, dijital oyun türlerini benzer işlevli geleneksel çocuk oyunlarıyla eşleştiren, oyun atlası, yazdırılabilir etkinlik kartları, 8 haftalık etkinlik takibi, ön test ve son test analiz paneli ile bölgesel oyun haritası sunan Türkçe bir web uygulamasıdır. Mavi ve sarı renklerde, tebeşirle çizilmiş seksek görseliyle açılan, mobil uyumlu bir oyun rehberi ve takip aracıdır.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap bar-in">
+    <a class="logo" href="#ana" aria-label="Oyun Köprüsü ana sayfa">
+      <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><rect x="3" y="20" width="9" height="16" rx="2" fill="#ffc93c"/><rect x="28" y="20" width="9" height="16" rx="2" fill="#ff6b57"/><path d="M5 21 Q20 2 35 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="20" cy="11" r="3.5" fill="#fff"/></svg>
+      <span>Oyun Köprüsü</span>
+    </a>
+    <nav class="nav scroll" id="nav">
+      <a href="#ana">Ana sayfa</a>
+      <a href="#eslestir">Eşleştir</a>
+      <a href="#atlas">Oyun atlası</a>
+      <a href="#kartlar">Etkinlik kartları</a>
+      <a href="#takip">8 hafta takip</a>
+      <a href="#analiz">Analiz</a>
+      <a href="#harita">Kültür haritası</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ANA SAYFA -->
+<section class="view" id="v-ana">
+  <div class="hero">
+    <div class="wrap hero-in">
+      <div class="hero-text">
+        <h1>Ekrandaki oyunun bahçedeki karşılığını bul</h1>
+        <p>Sevdiğin dijital oyunun sana ne hissettirdiğini seç. Oyun Köprüsü aynı heyecanı, stratejiyi ve takım ruhunu yaşatan geleneksel oyunları önersin; kurallarını öğren, arkadaşlarınla oyna, ilerlemeni kaydet.</p>
+        <div class="row">
+          <a class="btn sun" href="#eslestir">Eşleştirmeye başla</a>
+          <a class="btn ghost" href="#atlas">Oyunları keşfet</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <svg viewBox="0 0 360 380" class="seksek">
+          <g fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" opacity=".95">
+            <rect x="140" y="300" width="80" height="70"/>
+            <rect x="140" y="230" width="80" height="70"/>
+            <rect x="100" y="160" width="80" height="70"/><rect x="180" y="160" width="80" height="70"/>
+            <rect x="140" y="90" width="80" height="70"/>
+            <rect x="100" y="20" width="80" height="70"/><rect x="180" y="20" width="80" height="70"/>
+          </g>
+          <g fill="#fff" font-family="Baloo 2, sans-serif" font-weight="800" font-size="34" text-anchor="middle" opacity=".9">
+            <text x="180" y="348">1</text><text x="180" y="278">2</text><text x="140" y="208">3</text><text x="220" y="208">4</text><text x="180" y="138">5</text><text x="140" y="68">6</text><text x="220" y="68">7</text>
+          </g>
+          <ellipse cx="222" cy="128" rx="14" ry="9" fill="#ffc93c"/>
+          <circle cx="62" cy="300" r="34" fill="#ff6b57"/><path d="M30 292 Q62 312 94 292" stroke="#fff" stroke-width="4" fill="none"/><path d="M62 266 Q48 300 62 334" stroke="#fff" stroke-width="4" fill="none"/>
+          <circle cx="300" cy="300" r="11" fill="#7fd3c9"/><circle cx="322" cy="322" r="11" fill="#ffc93c"/><circle cx="296" cy="334" r="11" fill="#fff"/>
+          <path d="M36 70 q10 -30 30 0 t30 0" stroke="#ffc93c" stroke-width="5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="figs" id="anaFigs"></div>
+    <h2>Neler yapabilirsin?</h2>
+    <div class="mods" id="anaMods"></div>
+  </div>
+</section>
+
+<!-- EŞLEŞTİR -->
+<section class="view" id="v-eslestir" hidden>
+  <div class="band blue"><div class="wrap">
+    <h1>Dijital oyunundan geleneksel oyuna</h1>
+    <p>En sevdiğin dijital oyun türünü seç, ardından o oyunda en çok neyi sevdiğini işaretle.</p>
+  </div></div>
+  <div class="wrap">
+    <h3>1. Hangi tür dijital oyunları seviyorsun?</h3>
+    <div class="chips big" id="turSec"></div>
+    <h3>2. Oyunda en çok neyi seviyorsun?</h3>
+    <div class="chips" id="ozSec"></div>
+    <h3>3. Oyun koşulları</h3>
+    <div class="filters">
+      <label>Kaç kişisiniz?<input type="number" id="fKisi" min="1" max="40" value="6"></label>
+      <label>Mekân<select id="fMekan"><option value="">Fark etmez</option><option value="ic">Kapalı alan / masa</option><option value="dis">Açık alan</option></select></label>
+      <label>En fazla süre (dk)<input type="number" id="fSure" min="5" max="60" value="30"></label>
+    </div>
+    <div class="row"><button class="btn" id="eslesBtn">Eşleştir</button><button class="btn line" id="eslesSifir">Seçimleri temizle</button></div>
+    <div id="sonuc" class="sonuc" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ATLAS -->
+<section class="view" id="v-atlas" hidden>
+  <div class="band yellow"><div class="wrap">
+    <h1>Kuşaklararası oyun atlası</h1>
+    <p>Büyüklerimizin çocukluğunda oynadığı oyunların kuralları, oynanışı ve hikâyeleri.</p>
+  </div></div>
+  <div class="wrap">
+    <div class="filters">
+      <label class="grow">Oyun ara<input type="search" id="aAra" placeholder="Örneğin mangala, ip, takım"></label>
+      <label>Kategori<select id="aKat"></select></label>
+    </div>
+    <div class="grid" id="atlasGrid"></div>
+
+    <h2 id="sozlu">Sözlü tarih kayıtları</h2>
+    <p class="muted">Büyüklerle yapılan görüşmelerde anlatılan oyunları buraya kaydedin. Kişisel bilgi yerine kod kullanın (K01, K02...).</p>
+    <form class="panel form" id="kayitForm">
+      <div class="filters">
+        <label>Görüşülen kişi kodu<input id="kKod" required placeholder="K01"></label>
+        <label>Doğum yılı (yaklaşık)<input type="number" id="kYil" min="1920" max="2015" placeholder="1965"></label>
+        <label>Çocukluğun geçtiği il<input id="kIl" placeholder="Eskişehir"></label>
+        <label>Bölge<select id="kBolge"></select></label>
+      </div>
+      <div class="filters">
+        <label>Oyun<select id="kOyun"></select></label>
+        <label class="grow">Yerel adı veya yeni oyunun adı<input id="kYerel" placeholder="Örneğin: Dokuz kiremit"></label>
+      </div>
+      <label>Anlatılan kurallar ve anı<textarea id="kNot" rows="3" placeholder="Nasıl oynadıklarını, kimlerle oynadıklarını ve hatırladıkları tekerlemeleri yazın."></textarea></label>
+      <label class="check"><input type="checkbox" id="kIzin"> Görüşülen kişinin kaydı kullanmak için izni alındı</label>
+      <div class="row"><button class="btn" type="submit">Kaydı ekle</button><button class="btn line" type="button" id="kOrnek">Örnek kayıtları yükle</button></div>
+    </form>
+    <div id="kayitList"></div>
+  </div>
+</section>
+
+<!-- KARTLAR -->
+<section class="view" id="v-kartlar" hidden>
+  <div class="band red noprint"><div class="wrap">
+    <h1>Oyun etkinlik kartları</h1>
+    <p>Süre, katılımcı sayısı, malzeme, güvenlik ve kazanımlar tek kartta. Seçip yazdırabilirsin.</p>
+  </div></div>
+  <div class="wrap">
+    <div class="filters noprint">
+      <label>Kategori<select id="kartKat"></select></label>
+      <div class="row end"><button class="btn" id="yazdir">Kartları yazdır</button></div>
+    </div>
+    <div class="cards" id="kartGrid"></div>
+  </div>
+</section>
+
+<!-- TAKİP -->
+<section class="view" id="v-takip" hidden>
+  <div class="band blue"><div class="wrap">
+    <h1>8 haftalık uygulama takibi</h1>
+    <p>Her hafta yapılan oyun etkinliklerini, süresini ve katılımı kaydet.</p>
+  </div></div>
+  <div class="wrap">
+    <div class="panel">
+      <div class="filters">
+        <label>Grup öğrenci sayısı<input type="number" id="tSayi" min="1" max="60" value="30"></label>
+        <label>Kod ön eki<input id="tOnek" value="D" maxlength="3"></label>
+        <label>Başlangıç tarihi<input type="date" id="tBas"></label>
+        <div class="row end"><button class="btn line" id="tKaydet">Grubu kaydet</button></div>
+      </div>
+    </div>
+    <div class="figs" id="takipFigs"></div>
+    <h2>Haftalar</h2>
+    <div class="weeks" id="weeks"></div>
+
+    <h2 id="oturumBaslik">Oturum ekle</h2>
+    <form class="panel form" id="oturumForm">
+      <div class="filters">
+        <label>Hafta<select id="oHafta"></select></label>
+        <label>Tarih<input type="date" id="oTarih"></label>
+        <label>Oyun<select id="oOyun"></select></label>
+        <label>Süre (dk)<input type="number" id="oSure" min="5" max="180" value="45"></label>
+      </div>
+      <div class="lbl">Katılan öğrenciler <button type="button" class="link" id="oHepsi">Hepsini seç</button> <button type="button" class="link" id="oHicbiri">Temizle</button></div>
+      <div class="att" id="oKatilim"></div>
+      <label>Not<input id="oNot" placeholder="Hava, alan, öğrencilerin tepkileri..."></label>
+      <div class="row"><button class="btn" type="submit">Oturumu kaydet</button><button class="btn line" type="button" id="tOrnek">Örnek oturumları yükle</button></div>
+    </form>
+    <h2>Öğrenci katılım haritası</h2>
+    <p class="muted">Her kare bir öğrencidir; renk koyulaştıkça katılım oranı artar.</p>
+    <div class="heat" id="heat"></div>
+  </div>
+</section>
+
+<!-- ANALİZ -->
+<section class="view" id="v-analiz" hidden>
+  <div class="band ink"><div class="wrap">
+    <h1>Ön test ve son test analiz paneli</h1>
+    <p>Deney ve kontrol gruplarının ölçümlerini anonim kodlarla gir, değişimi grafiklerle karşılaştır.</p>
+  </div></div>
+  <div class="wrap">
+    <div class="tabs" id="mTabs" role="tablist"></div>
+    <p class="note" id="ornekNot" hidden>Örnek veri gösteriliyor. Gerçek ölçümlerinizi girdiğinizde grafikler kendiliğinden güncellenir.</p>
+    <div class="figs" id="anFigs"></div>
+    <div class="charts">
+      <div class="panel"><h3>Grup ortalamaları</h3><svg class="chart" id="chBar"></svg></div>
+      <div class="panel"><h3>Öğrenci bazında değişim</h3><svg class="chart" id="chDot"></svg></div>
+    </div>
+    <div class="panel"><h3>İstatistik özeti</h3><div class="scroll" id="anTablo"></div></div>
+
+    <h2>Veri girişi</h2>
+    <div class="row">
+      <button class="btn line" id="satirEkle">Satır ekle</button>
+      <button class="btn line" id="csvAc">CSV yapıştır</button>
+      <button class="btn line" id="csvVer">CSV dışa aktar</button>
+      <button class="btn line" id="anOrnek">Örnek veri yükle</button>
+      <button class="btn line warn" id="anTemizle">Tüm ölçümleri sil</button>
+    </div>
+    <div class="scroll"><table class="data" id="veriTablo"></table></div>
+  </div>
+</section>
+
+<!-- HARİTA -->
+<section class="view" id="v-harita" hidden>
+  <div class="band yellow"><div class="wrap">
+    <h1>Kültürel miras haritası</h1>
+    <p>Sözlü tarih kayıtlarına göre oyunların bölgelere ve kuşaklara dağılımı.</p>
+  </div></div>
+  <div class="wrap">
+    <div class="charts wide">
+      <div class="panel"><h3>Bölgelere göre kayıtlar</h3><svg viewBox="0 0 700 330" class="map" id="map" role="img" aria-label="Bölgelere göre kayıt sayısı haritası"></svg><p class="muted small">Şematik bölge haritası. Bir bölgeye dokunarak kayıtları gör.</p></div>
+      <div class="panel"><h3 id="bolgeBaslik">Bölge seçin</h3><div id="bolgeList" class="muted">Haritada bir bölgeye dokunun.</div></div>
+    </div>
+    <div class="charts">
+      <div class="panel"><h3>Kuşaklara göre anlatılan oyunlar</h3><div id="kusak" class="bars"></div></div>
+      <div class="panel"><h3>En çok anlatılan oyunlar</h3><div id="enCok" class="bars"></div></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot noprint">
+  <div class="wrap row between">
+    <span>Oyun Köprüsü · Veriler yalnızca bu cihazda saklanır.</span>
+    <span class="row"><button class="link" id="yedekVer">Yedeği al</button><button class="link" id="yedekAl">Yedeği yükle</button></span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="mBaslik">
+    <button class="x" id="mKapat" aria-label="Kapat">×</button>
+    <div id="mIcerik"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="js/data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
